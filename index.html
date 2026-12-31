@@ -22,14 +22,16 @@
       background: radial-gradient(circle at top, #28070a 0%, var(--bg) 48%);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 84px;
+      padding-bottom: 32px;
+    }
+    .sticky-top {
+      position: sticky; top: 0; z-index: 30;
+      backdrop-filter: blur(12px);
+      background: rgba(12,13,16,0.92);
+      border-bottom: 1px solid var(--border);
     }
     header {
-      position: sticky; top: 0; z-index: 20;
-      backdrop-filter: blur(12px);
-      background: rgba(12,13,16,0.88);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
+      padding: 12px 16px 8px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
@@ -48,6 +50,22 @@
       padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
       white-space: nowrap;
     }
+    .top-nav {
+      display: flex; gap: 6px; overflow-x: auto;
+      padding: 4px 12px 10px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .top-nav::-webkit-scrollbar { display: none; }
+    .top-nav button {
+      flex: 0 0 auto;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+      font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+      white-space: nowrap;
+    }
+    .top-nav button.active {
+      background: var(--red); border-color: var(--red); color: #fff;
+    }
     main { max-width: 920px; margin: 0 auto; padding: 14px; }
     .section { display: none; }
     .section.active { display: block; }
@@ -63,7 +81,7 @@
     }
     .chip.active { background: var(--red); border-color: var(--red); color: #fff; }
     .match-row {
-      display: grid; grid-template-columns: 76px 1fr auto; align-items: center; gap: 10px;
+      display: grid; grid-template-columns: 88px 1fr auto; align-items: center; gap: 10px;
       padding: 11px; border-radius: 12px; background: var(--panel-2);
       border: 1px solid var(--border); margin-bottom: 8px; cursor: pointer;
     }
@@ -95,10 +113,15 @@
       width: 15px; height: 15px; border-radius: 4px; font-size: 9px; font-weight: 800;
       display: grid; place-items: center;
     }
-    .news-item {
+    a.news-item {
+      display: block; text-decoration: none; color: inherit;
       background: var(--panel-2); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px; margin-bottom: 8px;
+      transition: border-color 0.15s ease, transform 0.12s ease;
     }
+    a.news-item:hover { border-color: rgba(239,1,7,0.65); transform: translateY(-1px); }
+    .news-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .link-hint { font-size: 11px; color: #ff8a8e; font-weight: 700; }
     .tag { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; margin-bottom: 4px; }
     .tag-in { background: rgba(22,163,74,0.2); color: #4ade80; }
     .tag-out { background: rgba(220,38,38,0.2); color: #f87171; }
@@ -108,18 +131,6 @@
     th { color: var(--muted); font-weight: 600; }
     tr.ars { background: rgba(239,1,7,0.14); font-weight: 700; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
-    .nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      background: rgba(16,18,24,0.95); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-    }
-    .nav button {
-      background: none; border: 0; color: var(--muted);
-      font-size: 10px; font-weight: 700; padding: 8px 2px; border-radius: 10px; cursor: pointer;
-    }
-    .nav button.active { background: rgba(239,1,7,0.22); color: #fff; }
 
     /* モーダル＆ピッチ */
     .modal-backdrop {
@@ -143,12 +154,10 @@
       border-radius: 14px;
       padding: 10px 6px;
     }
-    .half-line { border-top: 1.5px solid rgba(255,255,255,0.35); margin: 10px 0; position: relative; }
+    .half-line { border-top: 1.5px solid rgba(255,255,255,0.35); margin: 10px 0; }
     .team-label { font-size: 11px; font-weight: 800; color: #d1fae5; margin: 2px 6px 6px; display: flex; justify-content: space-between; }
     .line-row { display: flex; justify-content: space-around; gap: 4px; margin: 8px 0; }
-    .p-token {
-      display: flex; flex-direction: column; align-items: center; width: 66px; cursor: pointer;
-    }
+    .p-token { display: flex; flex-direction: column; align-items: center; width: 66px; cursor: pointer; }
     .p-token-img-wrap { position: relative; }
     .p-token img, .p-token .fb {
       width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: top;
@@ -166,9 +175,19 @@
       color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.9);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 66px;
     }
-    .sub-box {
-      margin-top: 10px; background: var(--panel-2); border-radius: 12px; padding: 10px;
+    .prob-card {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-bottom: 10px;
     }
+    .prob-bar {
+      display: flex; height: 12px; border-radius: 999px; overflow: hidden;
+      background: #262b36; margin: 8px 0 6px;
+    }
+    .prob-h { background: var(--red); }
+    .prob-d { background: #d97706; }
+    .prob-a { background: #3b82f6; }
+    .prob-legend { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; }
+    .sub-box { margin-top: 10px; background: var(--panel-2); border-radius: 12px; padding: 10px; }
     .sub-row {
       display: flex; justify-content: space-between; align-items: center;
       padding: 6px 4px; border-bottom: 1px solid var(--border); font-size: 12px; cursor: pointer;
@@ -182,26 +201,42 @@
     .stat-pills { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
     .stat-pill { background: var(--panel-2); border-radius: 8px; padding: 6px 2px; font-size: 10px; text-align: center; }
     .stat-pill b { display: block; font-size: 13px; color: #ff8a8e; }
-    .note { font-size: 11px; color: var(--muted); line-height: 1.5; }
+    .note { font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 6px; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <div class="crest">AFC</div>
-      <div>
-        <h1>Arsenal Hub</h1>
-        <div class="sub">2026-27 Premier League (JST)</div>
+  <div class="sticky-top">
+    <header>
+      <div class="brand">
+        <div class="crest">AFC</div>
+        <div>
+          <h1>Arsenal Hub</h1>
+          <div class="sub">2026-27 Premier League (JST)</div>
+        </div>
       </div>
-    </div>
-    <div class="badge-pos">1位 · 41pt</div>
-  </header>
+      <div class="badge-pos">1位 · 41pt</div>
+    </header>
+    <nav class="top-nav" aria-label="メインナビゲーション">
+      <button class="active" data-tab="results">過去試合</button>
+      <button data-tab="fixtures">1月日程</button>
+      <button data-tab="players">全選手</button>
+      <button data-tab="news">移籍</button>
+      <button data-tab="standings">順位表</button>
+    </nav>
+  </div>
 
   <main>
     <section id="tab-results" class="section active">
       <div class="card">
         <p class="card-title">過去2ヶ月以内の試合（タップでフォーメーション＆全選手スタッツ）</p>
         <div id="results-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-fixtures" class="section">
+      <div class="card">
+        <p class="card-title">2027年1月 予定（タップで予想スタメン＆勝率予想）</p>
+        <div id="fixtures-list"></div>
       </div>
     </section>
 
@@ -221,7 +256,7 @@
 
     <section id="tab-news" class="section">
       <div class="card">
-        <p class="card-title">移籍情報・最新ニュース</p>
+        <p class="card-title">移籍情報・最新ニュース（タップで元記事リンクへ）</p>
         <div id="news-list"></div>
       </div>
     </section>
@@ -239,29 +274,13 @@
         </div>
       </div>
     </section>
-
-    <section id="tab-fixtures" class="section">
-      <div class="card">
-        <p class="card-title">2027年1月 予定（JST）</p>
-        <div id="fixtures-list"></div>
-      </div>
-    </section>
   </main>
 
   <div id="modal" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
     <div class="modal" id="modal-content"></div>
   </div>
 
-  <nav class="nav">
-    <button class="active" data-tab="results">過去試合</button>
-    <button data-tab="players">全選手</button>
-    <button data-tab="news">移籍</button>
-    <button data-tab="standings">順位表</button>
-    <button data-tab="fixtures">1月日程</button>
-  </nav>
-
   <script>
-    // 写真パス例: "imgs/rice.jpg" （GitHubのimgsフォルダにアップして反映）
     const PHOTO_MAP = {
       "ライス": "",
       "ウーデゴール": "",
@@ -309,7 +328,6 @@
     const mk = (num, name, rating, min = "90'", g = 0, a = 0, sh = 0, pass = "88%") =>
       ({ num, name, rating, min, g, a, sh, pass, img: PHOTO_MAP[name] || "" });
 
-    // 過去2ヶ月以内の試合（第18節はスクショの配置をベースに収録、他は編集しやすい構造）
     const RECENT_MATCHES = [
       {
         round: "第18節", date: "12/31 JST", home: "フラム", away: "アーセナル", score: "1-2", res: "W", venue: "クレイヴン・コテージ",
@@ -344,11 +362,29 @@
       { round: "第9節",  date: "11/02 JST", home: "リヴァプール", away: "アーセナル", score: "0-1", res: "W", venue: "アンフィールド" }
     ];
 
+    const DEFAULT_XI = [
+      [mk(14, "ギェケレシュ", 7.8)],
+      [mk(7, "サカ", 8.0), mk(8, "ウーデゴール", 8.2), mk(11, "マルティネッリ", 7.4)],
+      [mk(41, "ライス", 8.0), mk(36, "スビメンディ", 7.5)],
+      [mk(12, "ティンバー", 7.4), mk(2, "サリバ", 7.6), mk(6, "ガブリエウ", 7.5), mk(33, "カラフィオーリ", 7.2)],
+      [mk(1, "ラヤ", 7.3)]
+    ];
+
+    const FIXTURES_JAN = [
+      { date: "01/03 00:00 JST", comp: "PL 第19節", opp: "イプスウィッチ", loc: "H", prob: [74, 16, 10], xi: DEFAULT_XI },
+      { date: "01/06 04:30 JST", comp: "PL 第20節", opp: "ブレントフォード", loc: "H", prob: [64, 21, 15], xi: DEFAULT_XI },
+      { date: "01/09 04:45 JST", comp: "FAカップ", opp: "ブラッドフォード・C", loc: "A", prob: [18, 22, 60], xi: DEFAULT_XI },
+      { date: "01/17 00:00 JST", comp: "PL 第21節", opp: "ハル・シティ", loc: "A", prob: [22, 24, 54], xi: DEFAULT_XI },
+      { date: "01/21 05:00 JST", comp: "UCL 第7節", opp: "レアル・ベティス", loc: "A", prob: [34, 27, 39], xi: DEFAULT_XI },
+      { date: "01/24 02:30 JST", comp: "PL 第22節", opp: "ニューカッスル", loc: "H", prob: [58, 23, 19], xi: DEFAULT_XI },
+      { date: "01/28 05:00 JST", comp: "UCL 第8節", opp: "サバフFK", loc: "H", prob: [78, 14, 8], xi: DEFAULT_XI }
+    ];
+
     const TRANSFER_NEWS = [
-      { tag: "in",  label: "加入噂", title: "ユベントスのケナン・ユルディズをめぐりPSGと争奪戦", date: "12/30", detail: "大型移籍の行方に注目が集まる。" },
-      { tag: "hot", label: "注目",   title: "マンチェスター・Uのアマド・ディアロに関心", date: "12/30", detail: "右WGのオプションとして動向を注視。" },
-      { tag: "in",  label: "加入噂", title: "RBライプツィヒのアントニオ・ヌサの動向", date: "12/31", detail: "1月移籍市場のターゲット候補として報道。" },
-      { tag: "out", label: "退団噂", title: "カイ・ハフェルツにバイエルンが関心", date: "12/30", detail: "ドイツ勢が状況をフォロー中。" }
+      { tag: "in",  label: "加入噂", title: "ユベントスのケナン・ユルディズをめぐりPSGと争奪戦", date: "12/30", detail: "移籍市場の最新動向・報道まとめをチェック", url: "https://www.footballtransfers.com/en/teams/uk/arsenal" },
+      { tag: "hot", label: "注目",   title: "マンチェスター・Uのアマド・ディアロに関心", date: "12/30", detail: "Sky Sportsのアーセナル最新ニュース一覧へ", url: "https://www.skysports.com/arsenal-news" },
+      { tag: "in",  label: "加入噂", title: "RBライプツィヒのアントニオ・ヌサの動向", date: "12/31", detail: "BBC Sportのアーセナル関連記事へ", url: "https://www.bbc.com/sport/football/teams/arsenal" },
+      { tag: "out", label: "退団噂", title: "カイ・ハフェルツにバイエルンが関心", date: "12/30", detail: "Transfermarktのアーセナル情報へ", url: "https://www.transfermarkt.com/fc-arsenal/news/verein/11" }
     ];
 
     const STANDINGS = [
@@ -358,179 +394,4 @@
       [10,"ボーンマス",18,7,5,6,1,26],[11,"ハル・シティ",18,6,7,5,1,25],[12,"トッテナム",18,6,6,6,1,24],
       [13,"N・フォレスト",18,4,7,7,-6,19],[14,"エヴァートン",18,4,7,7,-7,19],[15,"マンチェスター・U",18,4,5,9,-10,17],
       [16,"サンダーランド",18,4,5,9,-11,17],[17,"コヴェントリー",18,5,1,12,-21,16],[18,"フラム",18,2,7,9,-13,13],
-      [19,"クリスタル・パレス",18,3,4,11,-18,13],[20,"イプスウィッチ",18,3,4,11,-21,13]
-    ];
-
-    const FIXTURES_JAN = [
-      { date: "01/03 00:00 JST", comp: "PL 第19節", opp: "vs イプスウィッチ（H）" },
-      { date: "01/06 04:30 JST", comp: "PL 第20節", opp: "vs ブレントフォード（H）" },
-      { date: "01/09 04:45 JST", comp: "FAカップ", opp: "vs ブラッドフォード・C（A）" },
-      { date: "01/17 00:00 JST", comp: "PL 第21節", opp: "vs ハル・シティ（A）" },
-      { date: "01/21 05:00 JST", comp: "UCL 第7節", opp: "vs レアル・ベティス（A）" },
-      { date: "01/24 02:30 JST", comp: "PL 第22節", opp: "vs ニューカッスル（H）" },
-      { date: "01/28 05:00 JST", comp: "UCL 第8節", opp: "vs サバフFK（H）" }
-    ];
-
-    const LABELS = ["攻撃","守備","パス","走力","決定力"];
-    const rClass = r => r >= 7.5 ? "r-hi" : (r >= 6.7 ? "r-mid" : "r-lo");
-
-    function tokenHTML(p) {
-      const media = p.img
-        ? `<img src="${p.img}" alt="${p.name}" onerror="this.outerHTML='<div class=fb>${p.num}</div>'">`
-        : `<div class="fb">${p.num}</div>`;
-      return `
-        <div class="p-token" onclick='openMatchPlayer(${JSON.stringify(p).replace(/'/g,"&#39;")})'>
-          <div class="p-token-img-wrap">
-            ${media}
-            <span class="rating-badge ${rClass(p.rating)}">${Number(p.rating).toFixed(1)}</span>
-          </div>
-          <div class="p-token-name">${p.num} ${p.name}</div>
-        </div>
-      `;
-    }
-
-    function openMatchModal(m) {
-      const oppLines = m.oppLines || [
-        [mk(1, "相手GK", 6.8)],
-        [mk(4, "DF1", 6.6), mk(5, "DF2", 6.7), mk(6, "DF3", 6.5), mk(2, "DF4", 6.6)],
-        [mk(8, "MF1", 6.8), mk(10, "MF2", 6.7), mk(7, "FW1", 6.6), mk(9, "FW2", 6.5)]
-      ];
-      const arsLines = m.arsLines || [
-        [mk(29, "ハフェルツ", 7.4, "85'", 1, 0, 3, "85%")],
-        [mk(7, "サカ", 7.8, "90'", 0, 1, 4, "86%"), mk(8, "ウーデゴール", 7.9, "90'", 0, 1, 2, "90%"), mk(11, "マルティネッリ", 7.2, "75'", 0, 0, 2, "81%")],
-        [mk(41, "ライス", 7.8, "90'", 0, 0, 1, "92%"), mk(36, "スビメンディ", 7.1, "80'", 0, 0, 1, "91%")],
-        [mk(12, "ティンバー", 7.0, "90'", 0, 0, 0, "88%"), mk(2, "サリバ", 7.2, "90'", 0, 0, 0, "93%"), mk(6, "ガブリエウ", 7.3, "90'", 0, 0, 1, "89%"), mk(33, "カラフィオーリ", 6.9, "78'", 0, 0, 0, "86%")],
-        [mk(1, "ラヤ", 7.0, "90'", 0, 0, 0, "82%")]
-      ];
-      const subs = m.subs || [mk(23, "メリノ", 6.7, "15'"), mk(20, "マドゥエケ", 6.8, "12'")];
-
-      document.getElementById("modal-content").innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div>
-            <div class="sub">${m.round} · ${m.date} · ${m.venue}</div>
-            <h2 style="margin:2px 0;font-size:18px;">${m.home} ${m.score} ${m.away}</h2>
-          </div>
-          <span class="pill ${m.res}">${m.res}</span>
-        </div>
-        <div class="pitch">
-          <div class="team-label"><span>${m.home}</span><span>タップで個人スタッツ</span></div>
-          ${oppLines.map(row => `<div class="line-row">${row.map(tokenHTML).join("")}</div>`).join("")}
-          <div class="half-line"></div>
-          ${arsLines.map(row => `<div class="line-row">${row.map(tokenHTML).join("")}</div>`).join("")}
-          <div class="team-label" style="margin-top:6px;"><span>アーセナル</span><span>全選手スタッツ表示</span></div>
-        </div>
-        <div class="sub-box">
-          <div class="card-title" style="margin-bottom:4px;">交代出場（タップで詳細）</div>
-          ${subs.map(s => `<div class="sub-row" onclick='openMatchPlayer(${JSON.stringify(s).replace(/'/g,"&#39;")})'><span>#${s.num} ${s.name} (${s.min})</span><span class="pill ${s.rating>=7?'W':'D'}">${Number(s.rating).toFixed(1)}</span></div>`).join("")}
-        </div>
-        <button class="btn-close" onclick="closeModal()">閉じる</button>
-      `;
-      document.getElementById("modal").classList.add("open");
-    }
-
-    function openMatchPlayer(p) {
-      document.getElementById("modal-content").innerHTML = `
-        <div class="sub">MATCH PLAYER STATS</div>
-        <h2 style="margin:4px 0 10px;">#${p.num} ${p.name} <span class="pill ${p.rating>=7?'W':'D'}">${Number(p.rating).toFixed(1)}</span></h2>
-        <div class="stat-pills">
-          <div class="stat-pill">出場<b>${p.min || "-"}</b></div>
-          <div class="stat-pill">得点<b>${p.g ?? 0}</b></div>
-          <div class="stat-pill">アシスト<b>${p.a ?? 0}</b></div>
-          <div class="stat-pill">シュート<b>${p.sh ?? 0}</b></div>
-          <div class="stat-pill">パス率<b>${p.pass || "-"}</b></div>
-        </div>
-        <p class="note" style="margin-top:10px;">※画像を入れる場合はコード上部の <code>PHOTO_MAP</code> にファイル名を設定してください。</p>
-        <button class="btn-close" onclick="closeModal()">閉じる</button>
-      `;
-      document.getElementById("modal").classList.add("open");
-    }
-
-    function buildRadarSVG(values) {
-      const size = 236, cx = 118, cy = 122, maxR = 80;
-      const angle = i => (-Math.PI / 2) + (i * 2 * Math.PI / 5);
-      const pt = (r, i) => [cx + r * Math.cos(angle(i)), cy + r * Math.sin(angle(i))];
-      let grid = "";
-      for (let lvl = 1; lvl <= 5; lvl++) {
-        const pts = [0,1,2,3,4].map(i => pt((maxR * lvl) / 5, i).join(",")).join(" ");
-        grid += `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,0.14)"/>`;
-      }
-      const axes = [0,1,2,3,4].map(i => {
-        const [x, y] = pt(maxR, i);
-        const [lx, ly] = pt(maxR + 20, i);
-        return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(255,255,255,0.14)"/><text x="${lx}" y="${ly+4}" fill="#e5e7eb" font-size="11" font-weight="700" text-anchor="middle">${LABELS[i]}</text>`;
-      }).join("");
-      const dataPts = values.map((v, i) => pt((maxR * v) / 5, i).join(",")).join(" ");
-      return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${grid}${axes}<polygon points="${dataPts}" fill="rgba(239,1,7,0.38)" stroke="#ef0107" stroke-width="2.2"/></svg>`;
-    }
-
-    function renderPlayers(filterPos = "ALL") {
-      const el = document.getElementById("players-list");
-      el.innerHTML = "";
-      PLAYERS.filter(p => filterPos === "ALL" || p.pos === filterPos).forEach(p => {
-        const img = PHOTO_MAP[p.name];
-        const avatar = img
-          ? `<img class="avatar" src="${img}" alt="${p.name}" onerror="this.outerHTML='<div class=avatar>${p.num}</div>'">`
-          : `<div class="avatar">${p.num}</div>`;
-        const dots = p.form.map(r => `<span class="dot ${r}">${r}</span>`).join("");
-        const card = document.createElement("div");
-        card.className = "player-card";
-        card.innerHTML = `${avatar}<div><div class="p-num">#${p.num} · ${p.pos}</div><div class="p-name">${p.name}</div><div class="form-dots">${dots}</div></div>`;
-        card.onclick = () => {
-          const pills = p.stats.map((v, i) => `<div class="stat-pill">${LABELS[i]}<b>${v}/5</b></div>`).join("");
-          document.getElementById("modal-content").innerHTML = `<div class="p-num">#${p.num} · ${p.pos}</div><h2 style="margin:4px 0;">${p.full}</h2><div class="radar-wrap">${buildRadarSVG(p.stats)}</div><div class="stat-pills">${pills}</div><button class="btn-close" onclick="closeModal()">閉じる</button>`;
-          document.getElementById("modal").classList.add("open");
-        };
-        el.appendChild(card);
-      });
-    }
-
-    function closeModal() { document.getElementById("modal").classList.remove("open"); }
-
-    const resEl = document.getElementById("results-list");
-    RECENT_MATCHES.forEach(m => {
-      const row = document.createElement("div");
-      row.className = "match-row";
-      row.innerHTML = `<div><div style="font-weight:700;font-size:12px;">${m.date}</div><div class="sub">${m.round}</div></div><div><div style="font-weight:700;font-size:13px;">${m.home} vs ${m.away}<span class="pill ${m.res}">${m.res}</span></div><div class="sub">${m.venue}</div></div><div class="score">${m.score}</div>`;
-      row.onclick = () => openMatchModal(m);
-      resEl.appendChild(row);
-    });
-
-    renderPlayers("ALL");
-    document.querySelectorAll("#pos-filters .chip").forEach(chip => {
-      chip.onclick = () => {
-        document.querySelectorAll("#pos-filters .chip").forEach(c => c.classList.remove("active"));
-        chip.classList.add("active");
-        renderPlayers(chip.dataset.pos);
-      };
-    });
-
-    const newsEl = document.getElementById("news-list");
-    TRANSFER_NEWS.forEach(n => {
-      const cls = n.tag === "in" ? "tag-in" : (n.tag === "out" ? "tag-out" : "tag-hot");
-      newsEl.innerHTML += `<div class="news-item"><span class="tag ${cls}">${n.label} · ${n.date}</span><div style="font-weight:700;font-size:13px;">${n.title}</div><div class="note">${n.detail}</div></div>`;
-    });
-
-    const standBody = document.getElementById("standings-body");
-    STANDINGS.forEach(r => {
-      const tr = document.createElement("tr");
-      if (r[1] === "アーセナル") tr.className = "ars";
-      tr.innerHTML = `<td>${r[0]}</td><td>${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td><td class="num">${r[4]}</td><td class="num">${r[5]}</td><td class="num">${r[6] > 0 ? '+' + r[6] : r[6]}</td><td class="num">${r[7]}</td>`;
-      standBody.appendChild(tr);
-    });
-
-    const fixEl = document.getElementById("fixtures-list");
-    FIXTURES_JAN.forEach(f => {
-      fixEl.innerHTML += `<div class="match-row" style="cursor:default;"><div style="font-weight:700;font-size:11px;">${f.date}</div><div style="font-weight:700;font-size:13px;">${f.opp}</div><div class="sub">${f.comp}</div></div>`;
-    });
-
-    document.querySelectorAll(".nav button").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-      };
-    });
-  </script>
-</body>
-</html>
+      [19,"クリスタル・パレス",18,3,4,11,-18,13],[20,"イプスウィッチ",18,3,4,11,-21,1
