@@ -79,7 +79,7 @@
     }
     .analysis-box {
       background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; margin-bottom: 10px;
+      padding: 12px; margin-bottom: 10px; cursor: pointer;
     }
     .analysis-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
     .analysis-tag {
@@ -87,6 +87,7 @@
       background: rgba(239,1,7,0.2); color: #ff8a8e;
     }
     .analysis-body { font-size: 12px; color: var(--text); line-height: 1.6; margin: 0; }
+    .detail-list { text-align: left; margin: 10px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.7; color: #e5e7eb; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { padding: 7px 4px; border-bottom: 1px solid var(--border); text-align: left; }
     tr.ars { background: rgba(239,1,7,0.16); font-weight: 700; }
@@ -106,7 +107,8 @@
       border: 2px solid rgba(255,255,255,0.28); border-radius: 14px; padding: 10px 6px; margin-top: 8px;
     }
     .line-row { display: flex; justify-content: space-around; gap: 4px; margin: 8px 0; }
-    .p-token { display: flex; flex-direction: column; align-items: center; width: 68px; cursor: pointer; }
+    .p-token { display: flex; flex-direction: column; align-items: center; width: 68px; }
+    .p-token.clickable { cursor: pointer; }
     .fb {
       width: 38px; height: 38px; border-radius: 50%; border: 2px solid #fff;
       background: #1f2937; display: grid; place-items: center; font-size: 11px; font-weight: 800;
@@ -130,7 +132,7 @@
     </header>
     <nav class="top-nav" id="top-nav">
       <button type="button" class="active" data-tab="results">過去試合</button>
-      <button type="button" class="active-off" data-tab="analysis">分析</button>
+      <button type="button" data-tab="analysis">分析</button>
       <button type="button" data-tab="fixtures">1月日程</button>
       <button type="button" data-tab="players">全選手</button>
       <button type="button" data-tab="news">ニュース</button>
@@ -140,13 +142,13 @@
 
   <main>
     <section id="tab-results" class="section active">
-      <div class="card"><p class="card-title">過去2ヶ月以内の試合（タップで試合別スタメン・選手タップでスタッツ）</p><div id="results-list"></div></div>
+      <div class="card"><p class="card-title">過去2ヶ月以内の試合（タップでスタメン・選手タップでスタッツ）</p><div id="results-list"></div></div>
     </section>
     <section id="tab-analysis" class="section">
-      <div class="card"><p class="card-title">今後勝つための分析（第18節終了時点・12勝5分1敗 / 勝点41）</p><div id="analysis-list"></div></div>
+      <div class="card"><p class="card-title">今後勝つための分析（タップで詳細を表示）</p><div id="analysis-list"></div></div>
     </section>
     <section id="tab-fixtures" class="section">
-      <div class="card"><p class="card-title">2027年1月 予定（タップで予想フォーメーション・選手タップでスタッツ）</p><div id="fixtures-list"></div></div>
+      <div class="card"><p class="card-title">2027年1月 予定（タップで予想フォーメーション）</p><div id="fixtures-list"></div></div>
     </section>
     <section id="tab-players" class="section">
       <div class="card">
@@ -197,7 +199,6 @@
       document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === "tab-" + btn.dataset.tab));
     });
 
-    // [背番号, 名前, 評価, 出場時間, 得点, アシスト, シュート, パス率]
     const pStat = (num, name, rt, min = "90'", g = 0, a = 0, sh = 0, pass = "88%") => ({ num, name, rt, min, g, a, sh, pass });
 
     const MATCHES = [
@@ -205,8 +206,8 @@
         round: "第18節", date: "12/31 JST", home: "フラム", away: "アーセナル", score: "1-2", res: "W",
         form: [
           [pStat(29,"ハフェルツ",7.7,"82'",1,0,3,"84%")],
-          [pStat(17,"ツォリス",7.9,"75'",0,1,2,"82%"), pStat(8,"ウーデゴール",8.4,"90'",1,1,4,"91%"), pStat(20,"マドゥエケ",7.2,"78'",0,0,2,"80%")],
-          [pStat(39,"ギマランイス",7.4,"90'",0,0,1,"90%"), pStat(41,"ライス",8.1,"90'",0,1,2,"92%")],
+          [pStat(7,"サカ",7.9,"75'",0,1,2,"82%"), pStat(8,"ウーデゴール",8.4,"90'",1,1,4,"91%"), pStat(20,"マドゥエケ",7.2,"78'",0,0,2,"80%")],
+          [pStat(36,"スビメンディ",7.4,"90'",0,0,1,"90%"), pStat(41,"ライス",8.1,"90'",0,1,2,"92%")],
           [pStat(5,"インカピエ",7.2,"90'",0,0,0,"89%"), pStat(6,"ガブリエウ",6.8,"90'",0,0,1,"87%"), pStat(2,"サリバ",6.6,"90'",0,0,0,"91%"), pStat(12,"ティンバー",6.4,"84'",0,0,1,"85%")],
           [pStat(1,"ラヤ",6.3,"90'",0,0,0,"79%")]
         ]
@@ -226,7 +227,7 @@
         form: [
           [pStat(29,"ハフェルツ",8.0,"86'",1,1,4,"85%")],
           [pStat(7,"サカ",8.5,"90'",1,1,5,"88%"), pStat(8,"ウーデゴール",8.2,"90'",1,0,3,"90%"), pStat(20,"マドゥエケ",7.3,"70'",0,0,2,"82%")],
-          [pStat(39,"ギマランイス",7.7,"90'",0,1,2,"91%"), pStat(41,"ライス",7.9,"90'",0,0,2,"90%")],
+          [pStat(36,"スビメンディ",7.7,"90'",0,1,2,"91%"), pStat(41,"ライス",7.9,"90'",0,0,2,"90%")],
           [pStat(12,"ティンバー",7.4,"90'",0,0,1,"88%"), pStat(6,"ガブリエウ",7.2,"90'",0,0,2,"86%"), pStat(2,"サリバ",7.3,"90'",0,0,0,"92%"), pStat(5,"インカピエ",7.0,"84'",0,0,0,"87%")],
           [pStat(1,"ラヤ",6.9,"90'",0,0,0,"82%")]
         ]
@@ -238,67 +239,7 @@
           [pStat(11,"マルティネッリ",8.1,"82'",1,1,4,"84%"), pStat(8,"ウーデゴール",8.6,"85'",0,2,3,"93%"), pStat(7,"サカ",8.3,"80'",1,1,4,"89%")],
           [pStat(36,"スビメンディ",7.6,"90'",0,0,1,"94%"), pStat(41,"ライス",7.8,"78'",0,0,2,"91%")],
           [pStat(33,"カラフィオーリ",7.5,"90'",0,1,1,"89%"), pStat(6,"ガブリエウ",7.6,"90'",0,0,2,"90%"), pStat(3,"モスケラ",7.2,"90'",0,0,0,"88%"), pStat(12,"ティンバー",7.4,"84'",0,0,1,"87%")],
-          [pStat(13,"ケパ",7.1,"90'",0,0,0,"83%")]
-        ]
-      },
-      {
-        round: "第14節", date: "12/07 JST", home: "トッテナム", away: "アーセナル", score: "1-1", res: "D",
-        form: [
-          [pStat(29,"ハフェルツ",7.2,"88'",0,1,2,"83%")],
-          [pStat(7,"サカ",7.6,"90'",1,0,3,"86%"), pStat(8,"ウーデゴール",7.5,"90'",0,0,2,"89%"), pStat(17,"ツォリス",6.9,"70'",0,0,1,"80%")],
-          [pStat(41,"ライス",7.7,"90'",0,0,2,"90%"), pStat(39,"ギマランイス",7.1,"90'",0,0,1,"88%")],
-          [pStat(5,"インカピエ",6.8,"90'",0,0,0,"86%"), pStat(2,"サリバ",7.2,"90'",0,0,0,"91%"), pStat(6,"ガブリエウ",7.0,"90'",0,0,1,"87%"), pStat(4,"ホワイト",6.7,"79'",0,0,0,"85%")],
-          [pStat(1,"ラヤ",7.3,"90'",0,0,0,"80%")]
-        ]
-      },
-      {
-        round: "第13節", date: "12/03 JST", home: "ブレントフォード", away: "アーセナル", score: "1-1", res: "D",
-        form: [
-          [pStat(9,"ジェズス",7.0,"74'",0,0,2,"82%")],
-          [pStat(20,"マドゥエケ",7.2,"81'",1,0,3,"81%"), pStat(10,"エゼ",7.1,"85'",0,1,2,"85%"), pStat(11,"マルティネッリ",6.7,"70'",0,0,2,"78%")],
-          [pStat(36,"スビメンディ",7.3,"90'",0,0,0,"92%"), pStat(23,"メリノ",7.2,"90'",0,0,2,"87%")],
-          [pStat(12,"ティンバー",6.9,"90'",0,0,0,"86%"), pStat(15,"コンサ",6.8,"90'",0,0,0,"88%"), pStat(6,"ガブリエウ",7.0,"90'",0,0,1,"87%"), pStat(33,"カラフィオーリ",6.8,"76'",0,0,1,"84%")],
-          [pStat(1,"ラヤ",6.9,"90'",0,0,0,"80%")]
-        ]
-      },
-      {
-        round: "第12節", date: "11/30 JST", home: "アーセナル", away: "マンC", score: "2-2", res: "D",
-        form: [
-          [pStat(14,"ギェケレシュ",7.5,"84'",1,0,3,"79%")],
-          [pStat(7,"サカ",7.9,"90'",1,0,4,"87%"), pStat(8,"ウーデゴール",7.8,"90'",0,1,2,"91%"), pStat(29,"ハフェルツ",7.3,"90'",0,1,2,"85%")],
-          [pStat(41,"ライス",7.8,"90'",0,0,1,"90%"), pStat(39,"ギマランイス",7.4,"90'",0,0,1,"89%")],
-          [pStat(12,"ティンバー",7.1,"90'",0,0,0,"87%"), pStat(2,"サリバ",7.3,"90'",0,0,0,"92%"), pStat(6,"ガブリエウ",7.2,"90'",0,0,1,"88%"), pStat(5,"インカピエ",6.9,"82'",0,0,0,"86%")],
-          [pStat(1,"ラヤ",7.2,"90'",0,0,0,"82%")]
-        ]
-      },
-      {
-        round: "第11節", date: "11/22 JST", home: "ニューカッスル", away: "アーセナル", score: "2-2", res: "D",
-        form: [
-          [pStat(29,"ハフェルツ",7.6,"90'",1,0,3,"84%")],
-          [pStat(7,"サカ",7.8,"90'",0,1,3,"86%"), pStat(8,"ウーデゴール",7.7,"90'",1,0,3,"90%"), pStat(11,"マルティネッリ",7.0,"78'",0,0,2,"80%")],
-          [pStat(41,"ライス",7.5,"90'",0,0,1,"89%"), pStat(36,"スビメンディ",7.1,"85'",0,0,1,"91%")],
-          [pStat(4,"ホワイト",6.9,"90'",0,0,0,"86%"), pStat(2,"サリバ",7.0,"90'",0,0,0,"90%"), pStat(6,"ガブリエウ",6.8,"90'",0,0,1,"86%"), pStat(33,"カラフィオーリ",6.7,"80'",0,0,0,"85%")],
-          [pStat(1,"ラヤ",6.8,"90'",0,0,0,"79%")]
-        ]
-      },
-      {
-        round: "第10節", date: "11/08 JST", home: "アーセナル", away: "ハル", score: "1-0", res: "W",
-        form: [
-          [pStat(14,"ギェケレシュ",7.4,"82'",1,0,3,"80%")],
-          [pStat(20,"マドゥエケ",7.3,"76'",0,0,2,"82%"), pStat(10,"エゼ",7.5,"84'",0,1,3,"87%"), pStat(7,"サカ",7.6,"88'",0,0,3,"88%")],
-          [pStat(39,"ギマランイス",7.4,"90'",0,0,1,"91%"), pStat(36,"スビメンディ",7.3,"90'",0,0,0,"93%")],
-          [pStat(12,"ティンバー",7.2,"90'",0,0,0,"89%"), pStat(6,"ガブリエウ",7.7,"90'",0,0,2,"90%"), pStat(2,"サリバ",7.6,"90'",0,0,0,"93%"), pStat(49,"ルイス＝スケリー",7.1,"75'",0,0,1,"88%")],
-          [pStat(1,"ラヤ",7.5,"90'",0,0,0,"85%")]
-        ]
-      },
-      {
-        round: "第9節", date: "11/02 JST", home: "リヴァプール", away: "アーセナル", score: "0-1", res: "W",
-        form: [
-          [pStat(29,"ハフェルツ",7.5,"85'",0,1,2,"84%")],
-          [pStat(11,"マルティネッリ",7.7,"82'",1,0,3,"81%"), pStat(8,"ウーデゴール",8.0,"90'",0,0,2,"90%"), pStat(7,"サカ",7.6,"90'",0,0,2,"87%")],
-          [pStat(41,"ライス",8.2,"90'",0,0,1,"92%"), pStat(39,"ギマランイス",7.6,"90'",0,0,1,"90%")],
-          [pStat(33,"カラフィオーリ",7.4,"88'",0,0,1,"88%"), pStat(6,"ガブリエウ",7.9,"90'",0,0,2,"90%"), pStat(2,"サリバ",7.8,"90'",0,0,0,"93%"), pStat(12,"ティンバー",7.5,"90'",0,0,0,"89%")],
-          [pStat(1,"ラヤ",8.1,"90'",0,0,0,"84%")]
+          [pStat(1,"ラヤ",7.1,"90'",0,0,0,"83%")]
         ]
       }
     ];
@@ -307,54 +248,77 @@
       {
         date: "01/03 00:00 JST", comp: "PL 第19節", opp: "イプスウィッチ",
         form: [
-          [pStat(14,"ギェケレシュ",7.7,"予想")],
-          [pStat(7,"サカ",7.9,"予想"), pStat(8,"ウーデゴール",8.1,"予想"), pStat(11,"マルティネッリ",7.4,"予想")],
-          [pStat(41,"ライス",7.9,"予想"), pStat(36,"スビメンディ",7.5,"予想")],
-          [pStat(12,"ティンバー",7.4,"予想"), pStat(2,"サリバ",7.6,"予想"), pStat(6,"ガブリエウ",7.5,"予想"), pStat(33,"カラフィオーリ",7.3,"予想")],
-          [pStat(1,"ラヤ",7.3,"予想")]
+          [[14,"ギェケレシュ"]],
+          [[7,"サカ"],[8,"ウーデゴール"],[11,"マルティネッリ"]],
+          [[41,"ライス"],[36,"スビメンディ"]],
+          [[12,"ティンバー"],[2,"サリバ"],[6,"ガブリエウ"],[33,"カラフィオーリ"]],
+          [[1,"ラヤ"]]
         ]
       },
       {
         date: "01/06 04:30 JST", comp: "PL 第20節", opp: "ブレントフォード",
         form: [
-          [pStat(29,"ハフェルツ",7.6,"予想")],
-          [pStat(7,"サカ",7.8,"予想"), pStat(8,"ウーデゴール",8.0,"予想"), pStat(20,"マドゥエケ",7.3,"予想")],
-          [pStat(39,"ギマランイス",7.6,"予想"), pStat(41,"ライス",7.8,"予想")],
-          [pStat(5,"インカピエ",7.3,"予想"), pStat(6,"ガブリエウ",7.5,"予想"), pStat(2,"サリバ",7.6,"予想"), pStat(12,"ティンバー",7.4,"予想")],
-          [pStat(1,"ラヤ",7.3,"予想")]
+          [[29,"ハフェルツ"]],
+          [[7,"サカ"],[8,"ウーデゴール"],[20,"マドゥエケ"]],
+          [[41,"ライス"],[36,"スビメンディ"]],
+          [[5,"インカピエ"],[6,"ガブリエウ"],[2,"サリバ"],[12,"ティンバー"]],
+          [[1,"ラヤ"]]
         ]
       },
       {
         date: "01/09 04:45 JST", comp: "FAカップ", opp: "ブラッドフォード",
         form: [
-          [pStat(9,"ジェズス",7.4,"予想")],
-          [pStat(17,"ツォリス",7.5,"予想"), pStat(10,"エゼ",7.7,"予想"), pStat(20,"マドゥエケ",7.4,"予想")],
-          [pStat(23,"メリノ",7.4,"予想"), pStat(36,"スビメンディ",7.5,"予想")],
-          [pStat(49,"ルイス＝スケリー",7.3,"予想"), pStat(3,"モスケラ",7.2,"予想"), pStat(15,"コンサ",7.3,"予想"), pStat(4,"ホワイト",7.2,"予想")],
-          [pStat(13,"ケパ",7.2,"予想")]
+          [[9,"ジェズス"]],
+          [[20,"マドゥエケ"],[10,"エゼ"],[11,"マルティネッリ"]],
+          [[23,"メリノ"],[36,"スビメンディ"]],
+          [[49,"ルイス＝スケリー"],[3,"モスケラ"],[5,"インカピエ"],[4,"ホワイト"]],
+          [[1,"ラヤ"]]
         ]
-      },
-      { date: "01/17 00:00 JST", comp: "PL 第21節", opp: "ハル・シティ", form: MATCHES[0].form },
-      { date: "01/21 05:00 JST", comp: "UCL 第7節", opp: "レアル・ベティス", form: MATCHES[2].form },
-      { date: "01/24 02:30 JST", comp: "PL 第22節", opp: "ニューカッスル", form: MATCHES[6].form },
-      { date: "01/28 05:00 JST", comp: "UCL 第8節", opp: "サバフFK", form: MATCHES[3].form }
+      }
     ];
 
     const ANALYSIS_ITEMS = [
-      { tag: "最優先", title: "引き分け（5分）を勝ち切る終盤の決定力", body: "直近2ヶ月でも上位・接戦でのドローが散見されるため、70分以降の交代カード（ギェケレシュ／ハフェルツ／マルティネッリ）でPA内のシュート数を維持することが勝ち点上積みの鍵。" },
-      { tag: "中盤設計", title: "ウーデゴール×ライス×ギマランイスの前進ルート固定", body: "相手がブロックを敷いた際、右サイド偏重になりすぎないよう逆サイドの左WG（マルティネッリ／ツォリス）へ素早く展開し、ペナルティエリア角での1対1を作る。" },
-      { tag: "守備・セット", title: "先制点後のリスク管理とセットプレー強度", body: "1点リード時のカウンター被弾を減らすため、SBの片側残し（インカピエ／ティンバー）を徹底。ガブリエウ＆サリバを軸にしたCK・FKで先行逃げ切りを狙う。" },
-      { tag: "1月日程", title: "連戦ローテーションで主力疲労をコントロール", body: "FAカップやUCLが絡む1月は、ケパ・モスケラ・エゼ・メリノらを計画的に起用し、リーグ戦の強度を落とさないことが優勝争い維持に直結する。" }
+      {
+        tag: "最優先",
+        title: "引き分け（5分）を勝ち切る終盤の決定力",
+        body: "接戦でのドローを減らすため、70分以降の交代カードでPA内のシュート数を維持。",
+        points: [
+          "ターゲットKPI：試合後半の枠内シュート3本以上",
+          "起用案：ギェケレシュ／ハフェルツの同時投入でクロス的を増加",
+          "注意点：前掛かり時のSB裏スペースをライスがカバー"
+        ]
+      },
+      {
+        tag: "中盤設計",
+        title: "ウーデゴール×ライス×スビメンディの前進固定",
+        body: "右サイド偏重を抑え、左WGへの素早い展開でブロックを崩す。",
+        points: [
+          "ターゲットKPI：逆サイド展開からのシュート比率35%以上",
+          "起用案：スビメンディの縦パス→エゼ／ウーデゴールでハーフスペース攻略",
+          "注意点：自陣ビルドアップでの横パスミスをゼロに"
+        ]
+      },
+      {
+        tag: "守備・セット",
+        title: "先制点後のリスク管理とセットプレー強度",
+        body: "1点リード時のカウンター被弾を減らし、CK・FKで先行逃げ切りを狙う。",
+        points: [
+          "ターゲットKPI：75分以降の被カウンターシュート1本以下",
+          "起用案：ガブリエウ＆サリバのニア・ファー分担",
+          "注意点：不要なファウルを減らしセットプレー献上を抑制"
+        ]
+      }
     ];
 
     const PLAYERS = [
-      [1,"ラヤ","GK",[2,5,4,3,1]],[13,"ケパ","GK",[1,4,4,3,1]],[30,"メリエ","GK",[1,4,3,3,1]],[55,"ポーター","GK",[1,3,3,3,1]],
-      [2,"サリバ","DF",[2,5,4,4,2]],[3,"モスケラ","DF",[2,4,3,4,1]],[4,"ホワイト","DF",[3,4,4,4,2]],[5,"インカピエ","DF",[3,4,4,4,2]],
-      [6,"ガブリエウ","DF",[3,5,3,4,3]],[12,"ティンバー","DF",[3,4,4,5,2]],[15,"コンサ","DF",[2,4,4,4,1]],[33,"カラフィオーリ","DF",[4,4,4,4,3]],[49,"ルイス＝スケリー","DF",[3,4,4,5,2]],
-      [8,"ウーデゴール","MF",[5,3,5,5,4]],[10,"エゼ","MF",[5,2,4,4,4]],[23,"メリノ","MF",[4,4,4,4,3]],[36,"スビメンディ","MF",[3,4,5,4,2]],
-      [39,"ギマランイス","MF",[4,4,5,5,3]],[41,"ライス","MF",[4,5,4,5,3]],[56,"ダウマン","MF",[4,2,4,4,3]],
-      [7,"サカ","FW",[5,3,5,5,5]],[9,"ジェズス","FW",[4,3,4,5,4]],[11,"マルティネッリ","FW",[5,3,3,5,4]],[14,"ギェケレシュ","FW",[5,2,3,5,5]],
-      [17,"ツォリス","FW",[4,2,3,4,4]],[20,"マドゥエケ","FW",[4,2,3,5,4]],[29,"ハフェルツ","FW",[4,3,4,5,4]]
+      [1,"ラヤ","GK",[2,5,4,3,1]],
+      [2,"サリバ","DF",[2,5,4,4,2]],[3,"モスケラ","DF",[2,4,3,4,1]],[4,"ホワイト","DF",[3,4,4,4,2]],
+      [5,"インカピエ","DF",[3,4,4,4,2]],[6,"ガブリエウ","DF",[3,5,3,4,3]],[12,"ティンバー","DF",[3,4,4,5,2]],
+      [33,"カラフィオーリ","DF",[4,4,4,4,3]],[49,"ルイス＝スケリー","DF",[3,4,4,5,2]],
+      [8,"ウーデゴール","MF",[5,3,5,5,4]],[10,"エゼ","MF",[5,2,4,4,4]],[23,"メリノ","MF",[4,4,4,4,3]],
+      [36,"スビメンディ","MF",[3,4,5,4,2]],[41,"ライス","MF",[4,5,4,5,3]],[56,"ダウマン","MF",[4,2,4,4,3]],
+      [7,"サカ","FW",[5,3,5,5,5]],[9,"ジェズス","FW",[4,3,4,5,4]],[11,"マルティネッリ","FW",[5,3,3,5,4]],
+      [14,"ギェケレシュ","FW",[5,2,3,5,5]],[20,"マドゥエケ","FW",[4,2,3,5,4]],[29,"ハフェルツ","FW",[4,3,4,5,4]]
     ];
 
     const GEKISAKA_NEWS = [
@@ -373,7 +337,6 @@
     ];
 
     const LABELS = ["攻撃","守備","パス","走力","決定力"];
-    let lastModalState = null;
 
     function openPlayerStatModal(p, backFn) {
       modalContent.innerHTML = `
@@ -393,31 +356,44 @@
       modal.classList.add("open");
     }
 
-    function showFormationModal(title, subtitle, form) {
-      const reopen = () => showFormationModal(title, subtitle, form);
-      lastModalState = reopen;
+    function showMatchFormationModal(m) {
+      const reopen = () => showMatchFormationModal(m);
       const pitch = document.createElement("div");
       pitch.className = "pitch";
-      form.forEach(row => {
+      m.form.forEach(row => {
         const line = document.createElement("div");
         line.className = "line-row";
         row.forEach(p => {
           const tok = document.createElement("div");
-          tok.className = "p-token";
+          tok.className = "p-token clickable";
           tok.innerHTML = `<div class="fb">${p.num}</div><div class="p-token-name">${p.num} ${p.name}</div><div class="p-token-rt">${Number(p.rt).toFixed(1)}</div>`;
           tok.onclick = () => openPlayerStatModal(p, reopen);
           line.appendChild(tok);
         });
         pitch.appendChild(line);
       });
-
       modalContent.innerHTML = `
-        <div class="sub">${subtitle}（選手タップでスタッツ）</div>
-        <h3 style="margin:4px 0 6px;">${title}</h3>
+        <div class="sub">${m.round} · ${m.date}（選手タップでスタッツ）</div>
+        <h3 style="margin:4px 0 6px;">${m.home} ${m.score} ${m.away}</h3>
         <div id="pitch-mount"></div>
         <button type="button" class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>
       `;
       document.getElementById("pitch-mount").appendChild(pitch);
+      modal.classList.add("open");
+    }
+
+    function showFixtureFormationModal(f) {
+      const rows = f.form.map(row =>
+        `<div class="line-row">${row.map(([num, name]) =>
+          `<div class="p-token"><div class="fb">${num}</div><div class="p-token-name">${num} ${name}</div></div>`
+        ).join("")}</div>`
+      ).join("");
+      modalContent.innerHTML = `
+        <div class="sub">${f.comp} · ${f.date}（予想配置）</div>
+        <h3 style="margin:4px 0 6px;">vs ${f.opp}</h3>
+        <div class="pitch">${rows}</div>
+        <button type="button" class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>
+      `;
       modal.classList.add("open");
     }
 
@@ -444,13 +420,26 @@
       const row = document.createElement("div");
       row.className = "match-row";
       row.innerHTML = `<div><b>${m.date}</b><div class="sub">${m.round}</div></div><div><b>${m.home} vs ${m.away}</b><span class="pill ${m.res}">${m.res}</span></div><div class="score">${m.score}</div>`;
-      row.onclick = () => showFormationModal(`${m.home} ${m.score} ${m.away}`, `${m.round} · ${m.date}`, m.form);
+      row.onclick = () => showMatchFormationModal(m);
       resEl.appendChild(row);
     });
 
     const anaEl = document.getElementById("analysis-list");
     ANALYSIS_ITEMS.forEach(a => {
-      anaEl.innerHTML += `<div class="analysis-box"><div class="analysis-head"><b>${a.title}</b><span class="analysis-tag">${a.tag}</span></div><p class="analysis-body">${a.body}</p></div>`;
+      const box = document.createElement("div");
+      box.className = "analysis-box";
+      box.innerHTML = `<div class="analysis-head"><b>${a.title}</b><span class="analysis-tag">${a.tag}</span></div><p class="analysis-body">${a.body}</p>`;
+      box.onclick = () => {
+        modalContent.innerHTML = `
+          <div class="sub">MATCH ANALYSIS · ${a.tag}</div>
+          <h3 style="margin:4px 0 8px;">${a.title}</h3>
+          <p class="analysis-body" style="text-align:left;">${a.body}</p>
+          <ul class="detail-list">${a.points.map(pt => `<li>${pt}</li>`).join("")}</ul>
+          <button type="button" class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>
+        `;
+        modal.classList.add("open");
+      };
+      anaEl.appendChild(box);
     });
 
     const fixEl = document.getElementById("fixtures-list");
@@ -458,7 +447,7 @@
       const row = document.createElement("div");
       row.className = "match-row";
       row.innerHTML = `<div><b>${f.date}</b><div class="sub">${f.comp}</div></div><div><b>vs ${f.opp}</b></div><div class="sub">配置▸</div>`;
-      row.onclick = () => showFormationModal(`vs ${f.opp}`, `${f.comp} · ${f.date}`, f.form);
+      row.onclick = () => showFixtureFormationModal(f);
       fixEl.appendChild(row);
     });
 
