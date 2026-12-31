@@ -72,6 +72,11 @@
       display: block; text-decoration: none; color: inherit; background: var(--panel-2);
       border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 8px;
     }
+    a.news-hero {
+      display: block; text-decoration: none; color: #fff;
+      background: linear-gradient(135deg, #ef0107, #9c0005);
+      border-radius: 12px; padding: 13px 14px; margin-bottom: 10px; font-weight: 800; text-align: center;
+    }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { padding: 7px 4px; border-bottom: 1px solid var(--border); text-align: left; }
     tr.ars { background: rgba(239,1,7,0.16); font-weight: 700; }
@@ -116,7 +121,7 @@
       <button type="button" class="active" data-tab="results">過去試合</button>
       <button type="button" data-tab="fixtures">1月日程</button>
       <button type="button" data-tab="players">全選手</button>
-      <button type="button" data-tab="news">移籍</button>
+      <button type="button" data-tab="news">ニュース</button>
       <button type="button" data-tab="standings">順位表</button>
     </nav>
   </div>
@@ -142,7 +147,13 @@
       </div>
     </section>
     <section id="tab-news" class="section">
-      <div class="card"><p class="card-title">サッカーキング：アーセナル記事（タップでリンクへ）</p><div id="news-list"></div></div>
+      <div class="card">
+        <p class="card-title">ゲキサカ：アーセナル関連ニュース（タップでゲキサカへ）</p>
+        <a class="news-hero" href="https://web.gekisaka.jp/search/?q=%E3%82%A2%E3%83%BC%E3%82%BB%E3%83%8A%E3%83%AB" target="_blank" rel="noopener noreferrer">
+          ゲキサカで「アーセナル」の最新ニュースをすべて見る ↗
+        </a>
+        <div id="news-list"></div>
+      </div>
     </section>
     <section id="tab-standings" class="section">
       <div class="card">
@@ -193,13 +204,13 @@
     ];
 
     const FIXTURES = [
-      { date: "01/03 00:00 JST", comp: "PL", opp: "イプスウィッチ", form: FORMATION_4231 },
-      { date: "01/06 04:30 JST", comp: "PL", opp: "ブレントフォード", form: FORMATION_4231 },
-      { date: "01/09 04:45 JST", comp: "FA", opp: "ブラッドフォード", form: FORMATION_4231 },
-      { date: "01/17 00:00 JST", comp: "PL", opp: "ハル・シティ", form: FORMATION_4231 },
-      { date: "01/21 05:00 JST", comp: "UCL", opp: "レアル・ベティス", form: FORMATION_4231 },
-      { date: "01/24 02:30 JST", comp: "PL", opp: "ニューカッスル", form: FORMATION_4231 },
-      { date: "01/28 05:00 JST", comp: "UCL", opp: "サバフFK", form: FORMATION_4231 }
+      { date: "01/03 00:00 JST", comp: "PL 第19節", opp: "イプスウィッチ", form: FORMATION_4231 },
+      { date: "01/06 04:30 JST", comp: "PL 第20節", opp: "ブレントフォード", form: FORMATION_4231 },
+      { date: "01/09 04:45 JST", comp: "FAカップ", opp: "ブラッドフォード", form: FORMATION_4231 },
+      { date: "01/17 00:00 JST", comp: "PL 第21節", opp: "ハル・シティ", form: FORMATION_4231 },
+      { date: "01/21 05:00 JST", comp: "UCL 第7節", opp: "レアル・ベティス", form: FORMATION_4231 },
+      { date: "01/24 02:30 JST", comp: "PL 第22節", opp: "ニューカッスル", form: FORMATION_4231 },
+      { date: "01/28 05:00 JST", comp: "UCL 第8節", opp: "サバフFK", form: FORMATION_4231 }
     ];
 
     const PLAYERS = [
@@ -212,16 +223,18 @@
       [17,"ツォリス","FW",[4,2,3,4,4]],[20,"マドゥエケ","FW",[4,2,3,5,4]],[29,"ハフェルツ","FW",[4,3,4,5,4]]
     ];
 
-    const SOCCER_KING_NEWS = [
+    const GEKISAKA_NEWS = [
       {
-        title: "今夏ギマランイス獲得で中盤強化も…アーセナルがMFスコットへ関心継続、3クラブで争奪戦へ？",
-        date: "2026/12/23",
-        url: "https://www.soccer-king.jp/news/world/eng/20261223/2241302.html"
+        title: "フルハムvsアーセナル 試合記録（プレミアリーグ第18節）",
+        date: "2026/12/31 13:10",
+        source: "ゲキサカ（ライブドアニュース配信）",
+        url: "https://news.livedoor.com/article/detail/33191451/"
       },
       {
-        title: "3戦連続メンバー外も、アーセナル指揮官はルイス・スケリーを信頼？「何か間違ったことをしたのではなく…」",
-        date: "2026/12/31",
-        url: "https://www.soccer-king.jp/news/world/eng/20261231/2245421.html"
+        title: "ゲキサカ：アーセナルの最新ニュース・移籍・試合記録一覧",
+        date: "最新",
+        source: "ゲキサカ公式",
+        url: "https://web.gekisaka.jp/search/?q=%E3%82%A2%E3%83%BC%E3%82%BB%E3%83%8A%E3%83%AB"
       }
     ];
 
@@ -331,8 +344,8 @@
     });
 
     const nEl = document.getElementById("news-list");
-    SOCCER_KING_NEWS.forEach(n => {
-      nEl.innerHTML += `<a class="news-item" href="${n.url}" target="_blank" rel="noopener noreferrer"><div class="sub">SOCCER KING · ${n.date}</div><b>${n.title} ↗</b></a>`;
+    GEKISAKA_NEWS.forEach(n => {
+      nEl.innerHTML += `<a class="news-item" href="${n.url}" target="_blank" rel="noopener noreferrer"><div class="sub">${n.source} · ${n.date}</div><b>${n.title} ↗</b></a>`;
     });
 
     const sEl = document.getElementById("standings-body");
