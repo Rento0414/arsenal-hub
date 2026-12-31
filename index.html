@@ -56,13 +56,14 @@
     }
     .chip.active { background: var(--red); border-color: var(--red); color: #fff; }
     .match-row {
-      display: grid; grid-template-columns: 88px 1fr auto; align-items: center; gap: 10px;
+      display: grid; grid-template-columns: 92px 1fr auto; align-items: center; gap: 10px;
       padding: 11px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--border);
       margin-bottom: 8px; cursor: pointer;
     }
     .pill { display: inline-block; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 700; margin-left: 6px; }
     .W { background: rgba(22,163,74,0.2); color: #4ade80; }
     .D { background: rgba(217,119,6,0.2); color: #fbbf24; }
+    .L { background: rgba(220,38,38,0.2); color: #f87171; }
     .score { font-weight: 800; font-size: 15px; text-align: right; }
     .players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
     .player-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; cursor: pointer; }
@@ -118,7 +119,13 @@
     .stat-pills { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 8px; }
     .stat-pill { background: var(--panel-2); border-radius: 8px; padding: 6px 2px; font-size: 10px; }
     .stat-pill b { display: block; font-size: 13px; color: #ff8a8e; }
-    .btn-close { margin-top: 12px; width: 100%; padding: 10px; border-radius: 10px; border: 0; background: var(--panel-2); color: #fff; font-weight: 700; cursor: pointer; }
+    .btn-close { margin-top: 10px; width: 100%; padding: 10px; border-radius: 10px; border: 0; background: var(--panel-2); color: #fff; font-weight: 700; cursor: pointer; }
+    .form-inline { display: flex; gap: 6px; margin-top: 10px; justify-content: center; flex-wrap: wrap; }
+    .form-inline input, .form-inline select {
+      background: var(--panel-2); color: #fff; border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 9px; font-size: 12px;
+    }
+    .btn-save { background: var(--red); color: #fff; border: 0; border-radius: 8px; padding: 8px 12px; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -132,8 +139,8 @@
     </header>
     <nav class="top-nav" id="top-nav">
       <button type="button" class="active" data-tab="results">過去試合</button>
+      <button type="button" data-tab="fixtures">今後の日程</button>
       <button type="button" data-tab="analysis">分析</button>
-      <button type="button" data-tab="fixtures">1月日程</button>
       <button type="button" data-tab="players">全選手</button>
       <button type="button" data-tab="news">ニュース</button>
       <button type="button" data-tab="standings">順位表</button>
@@ -142,13 +149,13 @@
 
   <main>
     <section id="tab-results" class="section active">
-      <div class="card"><p class="card-title">過去2ヶ月以内の試合（タップでスタメン・選手タップでスタッツ）</p><div id="results-list"></div></div>
+      <div class="card"><p class="card-title">過去2ヶ月以内の試合（現在時刻基準で自動振り分け・タップでスタメン）</p><div id="results-list"></div></div>
+    </section>
+    <section id="tab-fixtures" class="section">
+      <div class="card"><p class="card-title">今後の試合予定（終了時刻を過ぎると自動で過去試合へ移動）</p><div id="fixtures-list"></div></div>
     </section>
     <section id="tab-analysis" class="section">
       <div class="card"><p class="card-title">今後勝つための分析（タップで詳細を表示）</p><div id="analysis-list"></div></div>
-    </section>
-    <section id="tab-fixtures" class="section">
-      <div class="card"><p class="card-title">2027年1月 予定（タップで予想フォーメーション）</p><div id="fixtures-list"></div></div>
     </section>
     <section id="tab-players" class="section">
       <div class="card">
@@ -188,6 +195,10 @@
   <div id="modal" class="modal-backdrop"><div class="modal" id="modal-content"></div></div>
 
   <script>
+    // 任意: GitHub Actions等で生成した matches.json のURLを設定すると外部フィードも自動反映
+    const FEED_URL = "";
+    const STORAGE_KEY = "arsenal_hub_overrides_v1";
+
     const modal = document.getElementById("modal");
     const modalContent = document.getElementById("modal-content");
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
@@ -201,113 +212,54 @@
 
     const pStat = (num, name, rt, min = "90'", g = 0, a = 0, sh = 0, pass = "88%") => ({ num, name, rt, min, g, a, sh, pass });
 
-    const MATCHES = [
-      {
-        round: "第18節", date: "12/31 JST", home: "フラム", away: "アーセナル", score: "1-2", res: "W",
-        form: [
-          [pStat(29,"ハフェルツ",7.7,"82'",1,0,3,"84%")],
-          [pStat(7,"サカ",7.9,"75'",0,1,2,"82%"), pStat(8,"ウーデゴール",8.4,"90'",1,1,4,"91%"), pStat(20,"マドゥエケ",7.2,"78'",0,0,2,"80%")],
-          [pStat(36,"スビメンディ",7.4,"90'",0,0,1,"90%"), pStat(41,"ライス",8.1,"90'",0,1,2,"92%")],
-          [pStat(5,"インカピエ",7.2,"90'",0,0,0,"89%"), pStat(6,"ガブリエウ",6.8,"90'",0,0,1,"87%"), pStat(2,"サリバ",6.6,"90'",0,0,0,"91%"), pStat(12,"ティンバー",6.4,"84'",0,0,1,"85%")],
-          [pStat(1,"ラヤ",6.3,"90'",0,0,0,"79%")]
-        ]
-      },
-      {
-        round: "第17節", date: "12/28 JST", home: "C・パレス", away: "アーセナル", score: "1-1", res: "D",
-        form: [
-          [pStat(14,"ギェケレシュ",7.1,"80'",1,0,3,"76%")],
-          [pStat(7,"サカ",7.5,"90'",0,1,4,"85%"), pStat(10,"エゼ",7.0,"72'",0,0,2,"83%"), pStat(11,"マルティネッリ",6.8,"78'",0,0,2,"79%")],
-          [pStat(41,"ライス",7.6,"90'",0,0,1,"91%"), pStat(36,"スビメンディ",7.2,"90'",0,0,1,"92%")],
-          [pStat(33,"カラフィオーリ",6.9,"82'",0,0,1,"86%"), pStat(6,"ガブリエウ",7.1,"90'",0,0,0,"88%"), pStat(2,"サリバ",7.3,"90'",0,0,0,"91%"), pStat(4,"ホワイト",6.8,"76'",0,0,0,"87%")],
-          [pStat(1,"ラヤ",7.0,"90'",0,0,0,"81%")]
-        ]
-      },
-      {
-        round: "第16節", date: "12/21 JST", home: "アーセナル", away: "マンU", score: "3-2", res: "W",
-        form: [
-          [pStat(29,"ハフェルツ",8.0,"86'",1,1,4,"85%")],
-          [pStat(7,"サカ",8.5,"90'",1,1,5,"88%"), pStat(8,"ウーデゴール",8.2,"90'",1,0,3,"90%"), pStat(20,"マドゥエケ",7.3,"70'",0,0,2,"82%")],
-          [pStat(36,"スビメンディ",7.7,"90'",0,1,2,"91%"), pStat(41,"ライス",7.9,"90'",0,0,2,"90%")],
-          [pStat(12,"ティンバー",7.4,"90'",0,0,1,"88%"), pStat(6,"ガブリエウ",7.2,"90'",0,0,2,"86%"), pStat(2,"サリバ",7.3,"90'",0,0,0,"92%"), pStat(5,"インカピエ",7.0,"84'",0,0,0,"87%")],
-          [pStat(1,"ラヤ",6.9,"90'",0,0,0,"82%")]
-        ]
-      },
-      {
-        round: "第15節", date: "12/14 JST", home: "アーセナル", away: "ボーンマス", score: "4-1", res: "W",
-        form: [
-          [pStat(14,"ギェケレシュ",8.4,"77'",2,0,5,"81%")],
-          [pStat(11,"マルティネッリ",8.1,"82'",1,1,4,"84%"), pStat(8,"ウーデゴール",8.6,"85'",0,2,3,"93%"), pStat(7,"サカ",8.3,"80'",1,1,4,"89%")],
-          [pStat(36,"スビメンディ",7.6,"90'",0,0,1,"94%"), pStat(41,"ライス",7.8,"78'",0,0,2,"91%")],
-          [pStat(33,"カラフィオーリ",7.5,"90'",0,1,1,"89%"), pStat(6,"ガブリエウ",7.6,"90'",0,0,2,"90%"), pStat(3,"モスケラ",7.2,"90'",0,0,0,"88%"), pStat(12,"ティンバー",7.4,"84'",0,0,1,"87%")],
-          [pStat(1,"ラヤ",7.1,"90'",0,0,0,"83%")]
-        ]
-      }
+    const FORM_A = [
+      [pStat(29,"ハフェルツ",7.7,"82'",1,0,3,"84%")],
+      [pStat(7,"サカ",7.9,"75'",0,1,2,"82%"), pStat(8,"ウーデゴール",8.4,"90'",1,1,4,"91%"), pStat(20,"マドゥエケ",7.2,"78'",0,0,2,"80%")],
+      [pStat(36,"スビメンディ",7.4,"90'",0,0,1,"90%"), pStat(41,"ライス",8.1,"90'",0,1,2,"92%")],
+      [pStat(5,"インカピエ",7.2,"90'",0,0,0,"89%"), pStat(6,"ガブリエウ",6.8,"90'",0,0,1,"87%"), pStat(2,"サリバ",6.6,"90'",0,0,0,"91%"), pStat(12,"ティンバー",6.4,"84'",0,0,1,"85%")],
+      [pStat(1,"ラヤ",6.3,"90'",0,0,0,"79%")]
+    ];
+    const FORM_B = [
+      [pStat(14,"ギェケレシュ",8.1,"82'",1,0,4,"80%")],
+      [pStat(11,"マルティネッリ",7.8,"80'",1,0,3,"82%"), pStat(8,"ウーデゴール",8.2,"90'",0,1,3,"91%"), pStat(7,"サカ",8.0,"88'",0,1,3,"87%")],
+      [pStat(41,"ライス",7.8,"90'",0,0,2,"91%"), pStat(36,"スビメンディ",7.5,"90'",0,0,1,"93%")],
+      [pStat(33,"カラフィオーリ",7.3,"85'",0,0,1,"88%"), pStat(6,"ガブリエウ",7.5,"90'",0,0,2,"89%"), pStat(2,"サリバ",7.4,"90'",0,0,0,"92%"), pStat(12,"ティンバー",7.2,"84'",0,0,1,"86%")],
+      [pStat(1,"ラヤ",7.1,"90'",0,0,0,"82%")]
+    ];
+    const FORM_ROT = [
+      [[9,"ジェズス"]],
+      [[20,"マドゥエケ"],[10,"エゼ"],[11,"マルティネッリ"]],
+      [[23,"メリノ"],[36,"スビメンディ"]],
+      [[49,"ルイス＝スケリー"],[3,"モスケラ"],[5,"インカピエ"],[4,"ホワイト"]],
+      [[1,"ラヤ"]]
     ];
 
-    const FIXTURES = [
-      {
-        date: "01/03 00:00 JST", comp: "PL 第19節", opp: "イプスウィッチ",
-        form: [
-          [[14,"ギェケレシュ"]],
-          [[7,"サカ"],[8,"ウーデゴール"],[11,"マルティネッリ"]],
-          [[41,"ライス"],[36,"スビメンディ"]],
-          [[12,"ティンバー"],[2,"サリバ"],[6,"ガブリエウ"],[33,"カラフィオーリ"]],
-          [[1,"ラヤ"]]
-        ]
-      },
-      {
-        date: "01/06 04:30 JST", comp: "PL 第20節", opp: "ブレントフォード",
-        form: [
-          [[29,"ハフェルツ"]],
-          [[7,"サカ"],[8,"ウーデゴール"],[20,"マドゥエケ"]],
-          [[41,"ライス"],[36,"スビメンディ"]],
-          [[5,"インカピエ"],[6,"ガブリエウ"],[2,"サリバ"],[12,"ティンバー"]],
-          [[1,"ラヤ"]]
-        ]
-      },
-      {
-        date: "01/09 04:45 JST", comp: "FAカップ", opp: "ブラッドフォード",
-        form: [
-          [[9,"ジェズス"]],
-          [[20,"マドゥエケ"],[10,"エゼ"],[11,"マルティネッリ"]],
-          [[23,"メリノ"],[36,"スビメンディ"]],
-          [[49,"ルイス＝スケリー"],[3,"モスケラ"],[5,"インカピエ"],[4,"ホワイト"]],
-          [[1,"ラヤ"]]
-        ]
-      }
+    // isoDate は JST (+09:00) のキックオフ時刻。終了予定 (kickoff + 2h15m) を過ぎると自動で過去試合へ移動
+    const ALL_MATCHES = [
+      { id: "pl18", round: "第18節", date: "12/31 JST", isoDate: "2026-12-31T04:30:00+09:00", home: "フラム", away: "アーセナル", score: "1-2", res: "W", form: FORM_A },
+      { id: "pl17", round: "第17節", date: "12/28 JST", isoDate: "2026-12-28T01:30:00+09:00", home: "C・パレス", away: "アーセナル", score: "1-1", res: "D", form: FORM_B },
+      { id: "pl16", round: "第16節", date: "12/21 JST", isoDate: "2026-12-21T01:30:00+09:00", home: "アーセナル", away: "マンU", score: "3-2", res: "W", form: FORM_A },
+      { id: "pl15", round: "第15節", date: "12/14 JST", isoDate: "2026-12-14T01:30:00+09:00", home: "アーセナル", away: "ボーンマス", score: "4-1", res: "W", form: FORM_B },
+      { id: "pl14", round: "第14節", date: "12/07 JST", isoDate: "2026-12-07T01:30:00+09:00", home: "トッテナム", away: "アーセナル", score: "1-1", res: "D", form: FORM_A },
+      { id: "pl13", round: "第13節", date: "12/03 JST", isoDate: "2026-12-03T05:00:00+09:00", home: "ブレントフォード", away: "アーセナル", score: "1-1", res: "D", form: FORM_ROT },
+      { id: "pl12", round: "第12節", date: "11/30 JST", isoDate: "2026-11-30T01:30:00+09:00", home: "アーセナル", away: "マンC", score: "2-2", res: "D", form: FORM_B },
+      { id: "pl11", round: "第11節", date: "11/22 JST", isoDate: "2026-11-22T02:00:00+09:00", home: "ニューカッスル", away: "アーセナル", score: "2-2", res: "D", form: FORM_A },
+      { id: "pl10", round: "第10節", date: "11/08 JST", isoDate: "2026-11-08T00:00:00+09:00", home: "アーセナル", away: "ハル", score: "1-0", res: "W", form: FORM_B },
+      { id: "pl09", round: "第9節",  date: "11/02 JST", isoDate: "2026-11-02T00:00:00+09:00", home: "リヴァプール", away: "アーセナル", score: "0-1", res: "W", form: FORM_A },
+
+      { id: "pl19", round: "PL 第19節", date: "01/03 00:00 JST", isoDate: "2027-01-03T00:00:00+09:00", home: "アーセナル", away: "イプスウィッチ", score: "-", res: "", form: FORM_B },
+      { id: "pl20", round: "PL 第20節", date: "01/06 04:30 JST", isoDate: "2027-01-06T04:30:00+09:00", home: "アーセナル", away: "ブレントフォード", score: "-", res: "", form: FORM_A },
+      { id: "fa03", round: "FAカップ",  date: "01/09 04:45 JST", isoDate: "2027-01-09T04:45:00+09:00", home: "ブラッドフォード", away: "アーセナル", score: "-", res: "", form: FORM_ROT },
+      { id: "pl21", round: "PL 第21節", date: "01/17 00:00 JST", isoDate: "2027-01-17T00:00:00+09:00", home: "ハル・シティ", away: "アーセナル", score: "-", res: "", form: FORM_A },
+      { id: "uc07", round: "UCL 第7節", date: "01/21 05:00 JST", isoDate: "2027-01-21T05:00:00+09:00", home: "レアル・ベティス", away: "アーセナル", score: "-", res: "", form: FORM_B },
+      { id: "pl22", round: "PL 第22節", date: "01/24 02:30 JST", isoDate: "2027-01-24T02:30:00+09:00", home: "アーセナル", away: "ニューカッスル", score: "-", res: "", form: FORM_A },
+      { id: "uc08", round: "UCL 第8節", date: "01/28 05:00 JST", isoDate: "2027-01-28T05:00:00+09:00", home: "アーセナル", away: "サバフFK", score: "-", res: "", form: FORM_ROT }
     ];
 
     const ANALYSIS_ITEMS = [
-      {
-        tag: "最優先",
-        title: "引き分け（5分）を勝ち切る終盤の決定力",
-        body: "接戦でのドローを減らすため、70分以降の交代カードでPA内のシュート数を維持。",
-        points: [
-          "ターゲットKPI：試合後半の枠内シュート3本以上",
-          "起用案：ギェケレシュ／ハフェルツの同時投入でクロス的を増加",
-          "注意点：前掛かり時のSB裏スペースをライスがカバー"
-        ]
-      },
-      {
-        tag: "中盤設計",
-        title: "ウーデゴール×ライス×スビメンディの前進固定",
-        body: "右サイド偏重を抑え、左WGへの素早い展開でブロックを崩す。",
-        points: [
-          "ターゲットKPI：逆サイド展開からのシュート比率35%以上",
-          "起用案：スビメンディの縦パス→エゼ／ウーデゴールでハーフスペース攻略",
-          "注意点：自陣ビルドアップでの横パスミスをゼロに"
-        ]
-      },
-      {
-        tag: "守備・セット",
-        title: "先制点後のリスク管理とセットプレー強度",
-        body: "1点リード時のカウンター被弾を減らし、CK・FKで先行逃げ切りを狙う。",
-        points: [
-          "ターゲットKPI：75分以降の被カウンターシュート1本以下",
-          "起用案：ガブリエウ＆サリバのニア・ファー分担",
-          "注意点：不要なファウルを減らしセットプレー献上を抑制"
-        ]
-      }
+      { tag: "最優先", title: "引き分け（5分）を勝ち切る終盤の決定力", body: "接戦でのドローを減らすため、70分以降の交代カードでPA内のシュート数を維持。", points: ["ターゲットKPI：後半の枠内シュート3本以上", "起用案：ギェケレシュ／ハフェルツ同時投入", "注意点：SB裏スペースをライスがカバー"] },
+      { tag: "中盤設計", title: "ウーデゴール×ライス×スビメンディの前進固定", body: "右サイド偏重を抑え、左WGへの素早い展開でブロックを崩す。", points: ["ターゲットKPI：逆サイド展開からのシュート比率35%以上", "起用案：スビメンディの縦パス→エゼ／ウーデゴール", "注意点：自陣ビルドアップでの横パスミスを抑制"] },
+      { tag: "守備・セット", title: "先制点後のリスク管理とセットプレー強度", body: "1点リード時のカウンター被弾を減らし、CK・FKで先行逃げ切りを狙う。", points: ["ターゲットKPI：75分以降の被カウンターシュート1本以下", "起用案：ガブリエウ＆サリバのニア・ファー分担", "注意点：不要なファウルを減らす"] }
     ];
 
     const PLAYERS = [
@@ -338,6 +290,15 @@
 
     const LABELS = ["攻撃","守備","パス","走力","決定力"];
 
+    function loadOverrides() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; }
+    }
+    function saveOverride(id, patch) {
+      const cur = loadOverrides();
+      cur[id] = { ...(cur[id] || {}), ...patch };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cur));
+    }
+
     function openPlayerStatModal(p, backFn) {
       modalContent.innerHTML = `
         <div class="sub">PLAYER MATCH STATS</div>
@@ -356,45 +317,88 @@
       modal.classList.add("open");
     }
 
-    function showMatchFormationModal(m) {
-      const reopen = () => showMatchFormationModal(m);
+    function showMatchModal(m, isUpcoming) {
+      const reopen = () => showMatchModal(m, isUpcoming);
       const pitch = document.createElement("div");
       pitch.className = "pitch";
       m.form.forEach(row => {
         const line = document.createElement("div");
         line.className = "line-row";
-        row.forEach(p => {
+        row.forEach(item => {
+          const isObj = typeof item === "object" && !Array.isArray(item);
+          const p = isObj ? item : pStat(item[0], item[1], 7.4, "予想");
           const tok = document.createElement("div");
-          tok.className = "p-token clickable";
-          tok.innerHTML = `<div class="fb">${p.num}</div><div class="p-token-name">${p.num} ${p.name}</div><div class="p-token-rt">${Number(p.rt).toFixed(1)}</div>`;
-          tok.onclick = () => openPlayerStatModal(p, reopen);
+          tok.className = "p-token" + (isUpcoming ? "" : " clickable");
+          tok.innerHTML = `<div class="fb">${p.num}</div><div class="p-token-name">${p.num} ${p.name}</div>${isUpcoming ? "" : `<div class="p-token-rt">${Number(p.rt).toFixed(1)}</div>`}`;
+          if (!isUpcoming) tok.onclick = () => openPlayerStatModal(p, reopen);
           line.appendChild(tok);
         });
         pitch.appendChild(line);
       });
+
       modalContent.innerHTML = `
-        <div class="sub">${m.round} · ${m.date}（選手タップでスタッツ）</div>
+        <div class="sub">${m.round} · ${m.date}</div>
         <h3 style="margin:4px 0 6px;">${m.home} ${m.score} ${m.away}</h3>
         <div id="pitch-mount"></div>
+        <div class="form-inline">
+          <input id="sc-input" type="text" value="${m.score === '-' ? '' : m.score}" placeholder="例: 2-0" style="width:84px;" />
+          <select id="res-select">
+            <option value="" ${!m.res ? "selected" : ""}>未確定</option>
+            <option value="W" ${m.res === "W" ? "selected" : ""}>W</option>
+            <option value="D" ${m.res === "D" ? "selected" : ""}>D</option>
+            <option value="L" ${m.res === "L" ? "selected" : ""}>L</option>
+          </select>
+          <button type="button" class="btn-save" id="save-match-btn">結果保存</button>
+        </div>
         <button type="button" class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>
       `;
       document.getElementById("pitch-mount").appendChild(pitch);
+      document.getElementById("save-match-btn").onclick = () => {
+        const sc = document.getElementById("sc-input").value.trim() || "-";
+        const rs = document.getElementById("res-select").value;
+        saveOverride(m.id, { score: sc, res: rs });
+        modal.classList.remove("open");
+        renderMatches();
+      };
       modal.classList.add("open");
     }
 
-    function showFixtureFormationModal(f) {
-      const rows = f.form.map(row =>
-        `<div class="line-row">${row.map(([num, name]) =>
-          `<div class="p-token"><div class="fb">${num}</div><div class="p-token-name">${num} ${name}</div></div>`
-        ).join("")}</div>`
-      ).join("");
-      modalContent.innerHTML = `
-        <div class="sub">${f.comp} · ${f.date}（予想配置）</div>
-        <h3 style="margin:4px 0 6px;">vs ${f.opp}</h3>
-        <div class="pitch">${rows}</div>
-        <button type="button" class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>
-      `;
-      modal.classList.add("open");
+    function renderMatches() {
+      const ov = loadOverrides();
+      const now = Date.now();
+      const twoMonthsAgo = now - 62 * 24 * 60 * 60 * 1000;
+      const merged = ALL_MATCHES.map(m => ({ ...m, ...(ov[m.id] || {}) }));
+
+      const past = merged
+        .filter(m => {
+          const endMs = new Date(m.isoDate).getTime() + 135 * 60 * 1000;
+          return endMs <= now && endMs >= twoMonthsAgo;
+        })
+        .sort((a, b) => new Date(b.isoDate) - new Date(a.isoDate));
+
+      const upcoming = merged
+        .filter(m => (new Date(m.isoDate).getTime() + 135 * 60 * 1000) > now)
+        .sort((a, b) => new Date(a.isoDate) - new Date(b.isoDate));
+
+      const resEl = document.getElementById("results-list");
+      resEl.innerHTML = "";
+      past.forEach(m => {
+        const row = document.createElement("div");
+        row.className = "match-row";
+        row.innerHTML = `<div><b>${m.date}</b><div class="sub">${m.round}</div></div><div><b>${m.home} vs ${m.away}</b>${m.res ? `<span class="pill ${m.res}">${m.res}</span>` : ""}</div><div class="score">${m.score}</div>`;
+        row.onclick = () => showMatchModal(m, false);
+        resEl.appendChild(row);
+      });
+
+      const fixEl = document.getElementById("fixtures-list");
+      fixEl.innerHTML = "";
+      upcoming.forEach(f => {
+        const row = document.createElement("div");
+        row.className = "match-row";
+        row.innerHTML = `<div><b>${f.date}</b><div class="sub">${f.round}</div></div><div><b>${f.home} vs ${f.away}</b></div><div class="sub">配置▸</div>`;
+        row.onclick = () => showMatchModal(f, true);
+        fixEl.appendChild(row);
+      });
     }
 
     function buildRadarSVG(values) {
@@ -415,14 +419,15 @@
       return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${grid}${axes}<polygon points="${dataPts}" fill="rgba(239,1,7,0.38)" stroke="#ef0107" stroke-width="2.2"/></svg>`;
     }
 
-    const resEl = document.getElementById("results-list");
-    MATCHES.forEach(m => {
-      const row = document.createElement("div");
-      row.className = "match-row";
-      row.innerHTML = `<div><b>${m.date}</b><div class="sub">${m.round}</div></div><div><b>${m.home} vs ${m.away}</b><span class="pill ${m.res}">${m.res}</span></div><div class="score">${m.score}</div>`;
-      row.onclick = () => showMatchFormationModal(m);
-      resEl.appendChild(row);
-    });
+    renderMatches();
+
+    if (FEED_URL) {
+      fetch(FEED_URL).then(r => r.ok ? r.json() : null).then(data => {
+        if (!data || !Array.isArray(data.overrides)) return;
+        data.overrides.forEach(item => saveOverride(item.id, item));
+        renderMatches();
+      }).catch(() => {});
+    }
 
     const anaEl = document.getElementById("analysis-list");
     ANALYSIS_ITEMS.forEach(a => {
@@ -430,25 +435,10 @@
       box.className = "analysis-box";
       box.innerHTML = `<div class="analysis-head"><b>${a.title}</b><span class="analysis-tag">${a.tag}</span></div><p class="analysis-body">${a.body}</p>`;
       box.onclick = () => {
-        modalContent.innerHTML = `
-          <div class="sub">MATCH ANALYSIS · ${a.tag}</div>
-          <h3 style="margin:4px 0 8px;">${a.title}</h3>
-          <p class="analysis-body" style="text-align:left;">${a.body}</p>
-          <ul class="detail-list">${a.points.map(pt => `<li>${pt}</li>`).join("")}</ul>
-          <button type="button" class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>
-        `;
+        modalContent.innerHTML = `<div class="sub">MATCH ANALYSIS · ${a.tag}</div><h3 style="margin:4px 0 8px;">${a.title}</h3><p class="analysis-body" style="text-align:left;">${a.body}</p><ul class="detail-list">${a.points.map(pt => `<li>${pt}</li>`).join("")}</ul><button type="button" class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>`;
         modal.classList.add("open");
       };
       anaEl.appendChild(box);
-    });
-
-    const fixEl = document.getElementById("fixtures-list");
-    FIXTURES.forEach(f => {
-      const row = document.createElement("div");
-      row.className = "match-row";
-      row.innerHTML = `<div><b>${f.date}</b><div class="sub">${f.comp}</div></div><div><b>vs ${f.opp}</b></div><div class="sub">配置▸</div>`;
-      row.onclick = () => showFixtureFormationModal(f);
-      fixEl.appendChild(row);
     });
 
     function renderPlayers(pos) {
@@ -460,13 +450,7 @@
         card.innerHTML = `<div class="p-num">#${num} · ${ppos}</div><div class="p-name">${name}</div>`;
         card.onclick = () => {
           const pills = stats.map((v, i) => `<div class="stat-pill">${LABELS[i]}<b>${v}/5</b></div>`).join("");
-          modalContent.innerHTML = `
-            <div class="p-num">#${num} · ${ppos}</div>
-            <h3 style="margin:4px 0;">${name}</h3>
-            <div style="display:flex;justify-content:center;">${buildRadarSVG(stats)}</div>
-            <div class="stat-pills">${pills}</div>
-            <button type="button" class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>
-          `;
+          modalContent.innerHTML = `<div class="p-num">#${num} · ${ppos}</div><h3 style="margin:4px 0;">${name}</h3><div style="display:flex;justify-content:center;">${buildRadarSVG(stats)}</div><div class="stat-pills">${pills}</div><button type="button" class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>`;
           modal.classList.add("open");
         };
         pEl.appendChild(card);
