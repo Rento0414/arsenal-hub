@@ -120,12 +120,7 @@
     .stat-pill { background: var(--panel-2); border-radius: 8px; padding: 6px 2px; font-size: 10px; }
     .stat-pill b { display: block; font-size: 13px; color: #ff8a8e; }
     .btn-close { margin-top: 10px; width: 100%; padding: 10px; border-radius: 10px; border: 0; background: var(--panel-2); color: #fff; font-weight: 700; cursor: pointer; }
-    .form-inline { display: flex; gap: 6px; margin-top: 10px; justify-content: center; flex-wrap: wrap; }
-    .form-inline input, .form-inline select {
-      background: var(--panel-2); color: #fff; border: 1px solid var(--border);
-      border-radius: 8px; padding: 7px 9px; font-size: 12px;
-    }
-    .btn-save { background: var(--red); color: #fff; border: 0; border-radius: 8px; padding: 8px 12px; font-weight: 700; cursor: pointer; }
+    .sync-note { font-size: 11px; color: var(--muted); margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -139,7 +134,7 @@
     </header>
     <nav class="top-nav" id="top-nav">
       <button type="button" class="active" data-tab="results">過去試合</button>
-      <button type="button" data-tab="fixtures">今後の日程</button>
+      <button type="button" class="active-off" data-tab="fixtures">今後の日程</button>
       <button type="button" data-tab="analysis">分析</button>
       <button type="button" data-tab="players">全選手</button>
       <button type="button" data-tab="news">ニュース</button>
@@ -149,10 +144,18 @@
 
   <main>
     <section id="tab-results" class="section active">
-      <div class="card"><p class="card-title">過去2ヶ月以内の試合（現在時刻基準で自動振り分け・タップでスタメン）</p><div id="results-list"></div></div>
+      <div class="card">
+        <p class="card-title">過去2ヶ月以内の試合（Gemini自動更新フィード対応・タップでスタメン）</p>
+        <div id="results-list"></div>
+        <div id="sync-status-past" class="sync-note"></div>
+      </div>
     </section>
     <section id="tab-fixtures" class="section">
-      <div class="card"><p class="card-title">今後の試合予定（終了時刻を過ぎると自動で過去試合へ移動）</p><div id="fixtures-list"></div></div>
+      <div class="card">
+        <p class="card-title">今後の試合予定（現在時刻＋Gemini自動更新フィードで反映）</p>
+        <div id="fixtures-list"></div>
+        <div id="sync-status-upcoming" class="sync-note"></div>
+      </div>
     </section>
     <section id="tab-analysis" class="section">
       <div class="card"><p class="card-title">今後勝つための分析（タップで詳細を表示）</p><div id="analysis-list"></div></div>
@@ -195,9 +198,7 @@
   <div id="modal" class="modal-backdrop"><div class="modal" id="modal-content"></div></div>
 
   <script>
-    // 任意: GitHub Actions等で生成した matches.json のURLを設定すると外部フィードも自動反映
-    const FEED_URL = "";
-    const STORAGE_KEY = "arsenal_hub_overrides_v1";
+    const FEED_URL = "./matches.json";
 
     const modal = document.getElementById("modal");
     const modalContent = document.getElementById("modal-content");
@@ -227,15 +228,14 @@
       [pStat(1,"ラヤ",7.1,"90'",0,0,0,"82%")]
     ];
     const FORM_ROT = [
-      [[9,"ジェズス"]],
-      [[20,"マドゥエケ"],[10,"エゼ"],[11,"マルティネッリ"]],
-      [[23,"メリノ"],[36,"スビメンディ"]],
-      [[49,"ルイス＝スケリー"],[3,"モスケラ"],[5,"インカピエ"],[4,"ホワイト"]],
+      [[14,"ギェケレシュ"]],
+      [[17,"ツォリス"],[10,"エゼ"],[20,"マドゥエケ"]],
+      [[23,"メリノ"],[39,"ギマランイス"]],
+      [[49,"ルイス＝スケリー"],[15,"コンサ"],[5,"インカピエ"],[4,"ホワイト"]],
       [[1,"ラヤ"]]
     ];
 
-    // isoDate は JST (+09:00) のキックオフ時刻。終了予定 (kickoff + 2h15m) を過ぎると自動で過去試合へ移動
-    const ALL_MATCHES = [
+    let ALL_MATCHES = [
       { id: "pl18", round: "第18節", date: "12/31 JST", isoDate: "2026-12-31T04:30:00+09:00", home: "フラム", away: "アーセナル", score: "1-2", res: "W", form: FORM_A },
       { id: "pl17", round: "第17節", date: "12/28 JST", isoDate: "2026-12-28T01:30:00+09:00", home: "C・パレス", away: "アーセナル", score: "1-1", res: "D", form: FORM_B },
       { id: "pl16", round: "第16節", date: "12/21 JST", isoDate: "2026-12-21T01:30:00+09:00", home: "アーセナル", away: "マンU", score: "3-2", res: "W", form: FORM_A },
@@ -258,7 +258,7 @@
 
     const ANALYSIS_ITEMS = [
       { tag: "最優先", title: "引き分け（5分）を勝ち切る終盤の決定力", body: "接戦でのドローを減らすため、70分以降の交代カードでPA内のシュート数を維持。", points: ["ターゲットKPI：後半の枠内シュート3本以上", "起用案：ギェケレシュ／ハフェルツ同時投入", "注意点：SB裏スペースをライスがカバー"] },
-      { tag: "中盤設計", title: "ウーデゴール×ライス×スビメンディの前進固定", body: "右サイド偏重を抑え、左WGへの素早い展開でブロックを崩す。", points: ["ターゲットKPI：逆サイド展開からのシュート比率35%以上", "起用案：スビメンディの縦パス→エゼ／ウーデゴール", "注意点：自陣ビルドアップでの横パスミスを抑制"] },
+      { tag: "中盤設計", title: "ウーデゴール×ライス×ギマランイスの前進固定", body: "右サイド偏重を抑え、左WGへの素早い展開でブロックを崩す。", points: ["ターゲットKPI：逆サイド展開からのシュート比率35%以上", "起用案：ギマランイス・スビメンディの縦パス→エゼ／ウーデゴール", "注意点：自陣ビルドアップでの横パスミスを抑制"] },
       { tag: "守備・セット", title: "先制点後のリスク管理とセットプレー強度", body: "1点リード時のカウンター被弾を減らし、CK・FKで先行逃げ切りを狙う。", points: ["ターゲットKPI：75分以降の被カウンターシュート1本以下", "起用案：ガブリエウ＆サリバのニア・ファー分担", "注意点：不要なファウルを減らす"] }
     ];
 
@@ -266,11 +266,11 @@
       [1,"ラヤ","GK",[2,5,4,3,1]],
       [2,"サリバ","DF",[2,5,4,4,2]],[3,"モスケラ","DF",[2,4,3,4,1]],[4,"ホワイト","DF",[3,4,4,4,2]],
       [5,"インカピエ","DF",[3,4,4,4,2]],[6,"ガブリエウ","DF",[3,5,3,4,3]],[12,"ティンバー","DF",[3,4,4,5,2]],
-      [33,"カラフィオーリ","DF",[4,4,4,4,3]],[49,"ルイス＝スケリー","DF",[3,4,4,5,2]],
+      [15,"コンサ","DF",[2,4,4,4,1]],[33,"カラフィオーリ","DF",[4,4,4,4,3]],[49,"ルイス＝スケリー","DF",[3,4,4,5,2]],
       [8,"ウーデゴール","MF",[5,3,5,5,4]],[10,"エゼ","MF",[5,2,4,4,4]],[23,"メリノ","MF",[4,4,4,4,3]],
-      [36,"スビメンディ","MF",[3,4,5,4,2]],[41,"ライス","MF",[4,5,4,5,3]],[56,"ダウマン","MF",[4,2,4,4,3]],
-      [7,"サカ","FW",[5,3,5,5,5]],[9,"ジェズス","FW",[4,3,4,5,4]],[11,"マルティネッリ","FW",[5,3,3,5,4]],
-      [14,"ギェケレシュ","FW",[5,2,3,5,5]],[20,"マドゥエケ","FW",[4,2,3,5,4]],[29,"ハフェルツ","FW",[4,3,4,5,4]]
+      [36,"スビメンディ","MF",[3,4,5,4,2]],[39,"ギマランイス","MF",[4,4,5,5,3]],[41,"ライス","MF",[4,5,4,5,3]],[56,"ダウマン","MF",[4,2,4,4,3]],
+      [7,"サカ","FW",[5,3,5,5,5]],[11,"マルティネッリ","FW",[5,3,3,5,4]],[14,"ギェケレシュ","FW",[5,2,3,5,5]],
+      [17,"ツォリス","FW",[4,2,3,4,4]],[20,"マドゥエケ","FW",[4,2,3,5,4]],[29,"ハフェルツ","FW",[4,3,4,5,4]]
     ];
 
     const GEKISAKA_NEWS = [
@@ -289,15 +289,6 @@
     ];
 
     const LABELS = ["攻撃","守備","パス","走力","決定力"];
-
-    function loadOverrides() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; }
-    }
-    function saveOverride(id, patch) {
-      const cur = loadOverrides();
-      cur[id] = { ...(cur[id] || {}), ...patch };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cur));
-    }
 
     function openPlayerStatModal(p, backFn) {
       modalContent.innerHTML = `
@@ -340,43 +331,24 @@
         <div class="sub">${m.round} · ${m.date}</div>
         <h3 style="margin:4px 0 6px;">${m.home} ${m.score} ${m.away}</h3>
         <div id="pitch-mount"></div>
-        <div class="form-inline">
-          <input id="sc-input" type="text" value="${m.score === '-' ? '' : m.score}" placeholder="例: 2-0" style="width:84px;" />
-          <select id="res-select">
-            <option value="" ${!m.res ? "selected" : ""}>未確定</option>
-            <option value="W" ${m.res === "W" ? "selected" : ""}>W</option>
-            <option value="D" ${m.res === "D" ? "selected" : ""}>D</option>
-            <option value="L" ${m.res === "L" ? "selected" : ""}>L</option>
-          </select>
-          <button type="button" class="btn-save" id="save-match-btn">結果保存</button>
-        </div>
         <button type="button" class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>
       `;
       document.getElementById("pitch-mount").appendChild(pitch);
-      document.getElementById("save-match-btn").onclick = () => {
-        const sc = document.getElementById("sc-input").value.trim() || "-";
-        const rs = document.getElementById("res-select").value;
-        saveOverride(m.id, { score: sc, res: rs });
-        modal.classList.remove("open");
-        renderMatches();
-      };
       modal.classList.add("open");
     }
 
-    function renderMatches() {
-      const ov = loadOverrides();
+    function renderMatches(updatedAtText = "") {
       const now = Date.now();
       const twoMonthsAgo = now - 62 * 24 * 60 * 60 * 1000;
-      const merged = ALL_MATCHES.map(m => ({ ...m, ...(ov[m.id] || {}) }));
 
-      const past = merged
+      const past = ALL_MATCHES
         .filter(m => {
           const endMs = new Date(m.isoDate).getTime() + 135 * 60 * 1000;
           return endMs <= now && endMs >= twoMonthsAgo;
         })
         .sort((a, b) => new Date(b.isoDate) - new Date(a.isoDate));
 
-      const upcoming = merged
+      const upcoming = ALL_MATCHES
         .filter(m => (new Date(m.isoDate).getTime() + 135 * 60 * 1000) > now)
         .sort((a, b) => new Date(a.isoDate) - new Date(b.isoDate));
 
@@ -399,6 +371,12 @@
         row.onclick = () => showMatchModal(f, true);
         fixEl.appendChild(row);
       });
+
+      const statusMsg = updatedAtText
+        ? `Geminiフィード同期済み: ${updatedAtText}`
+        : "Geminiフィード未配置のため内蔵データ表示中（./matches.json を追加すると自動反映）";
+      document.getElementById("sync-status-past").textContent = statusMsg;
+      document.getElementById("sync-status-upcoming").textContent = statusMsg;
     }
 
     function buildRadarSVG(values) {
@@ -422,11 +400,19 @@
     renderMatches();
 
     if (FEED_URL) {
-      fetch(FEED_URL).then(r => r.ok ? r.json() : null).then(data => {
-        if (!data || !Array.isArray(data.overrides)) return;
-        data.overrides.forEach(item => saveOverride(item.id, item));
-        renderMatches();
-      }).catch(() => {});
+      fetch(FEED_URL, { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (!data || !Array.isArray(data.matches)) return;
+          const map = new Map(ALL_MATCHES.map(m => [m.id, m]));
+          data.matches.forEach(item => {
+            if (!item.id) return;
+            map.set(item.id, { ...(map.get(item.id) || {}), ...item });
+          });
+          ALL_MATCHES = Array.from(map.values());
+          renderMatches(data.updatedAt || "最新");
+        })
+        .catch(() => {});
     }
 
     const anaEl = document.getElementById("analysis-list");
