@@ -88,6 +88,9 @@
       background: rgba(239,1,7,0.2); color: #ff8a8e;
     }
     .analysis-body { font-size: 12px; color: var(--text); line-height: 1.6; margin: 0; }
+    .kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .kpi-cell { background: rgba(255,255,255,0.04); border-radius: 8px; padding: 6px 8px; font-size: 11px; }
+    .kpi-cell b { display: block; font-size: 13px; color: #ff8a8e; }
     .detail-list { text-align: left; margin: 10px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.7; color: #e5e7eb; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { padding: 7px 4px; border-bottom: 1px solid var(--border); text-align: left; }
@@ -134,7 +137,7 @@
     </header>
     <nav class="top-nav" id="top-nav">
       <button type="button" class="active" data-tab="results">過去試合</button>
-      <button type="button" class="active-off" data-tab="fixtures">今後の日程</button>
+      <button type="button" data-tab="fixtures">今後の日程</button>
       <button type="button" data-tab="analysis">分析</button>
       <button type="button" data-tab="players">全選手</button>
       <button type="button" data-tab="news">ニュース</button>
@@ -158,7 +161,11 @@
       </div>
     </section>
     <section id="tab-analysis" class="section">
-      <div class="card"><p class="card-title">今後勝つための分析（タップで詳細を表示）</p><div id="analysis-list"></div></div>
+      <div class="card">
+        <p class="card-title">Gemini戦術・データ分析（試合終了ごとに自動更新・タップで詳細）</p>
+        <div id="analysis-list"></div>
+        <div id="sync-status-analysis" class="sync-note"></div>
+      </div>
     </section>
     <section id="tab-players" class="section">
       <div class="card">
@@ -176,8 +183,8 @@
     <section id="tab-news" class="section">
       <div class="card">
         <p class="card-title">ゲキサカ：アーセナル関連ニュース（タップでゲキサカへ）</p>
-        <a class="news-hero" href="https://web.gekisaka.jp/search/?q=%E3%82%A2%E3%83%BC%E3%82%BB%E3%83%8A%E3%83%AB" target="_blank" rel="noopener noreferrer">
-          ゲキサカで「アーセナル」の最新ニュースをすべて見る ↗
+        <a class="news-hero" href="https://web.gekisaka.jp/club/detail?club_id=493&code=arsenal" target="_blank" rel="noopener noreferrer">
+          ゲキサカでアーセナルの最新ニュース・メンバーを見る ↗
         </a>
         <div id="news-list"></div>
       </div>
@@ -199,6 +206,8 @@
 
   <script>
     const FEED_URL = "./matches.json";
+    const ANALYSIS_FEED_URL = "./analysis.json";
+    const GEKISAKA_CLUB_URL = "https://web.gekisaka.jp/club/detail?club_id=493&code=arsenal";
 
     const modal = document.getElementById("modal");
     const modalContent = document.getElementById("modal-content");
@@ -256,26 +265,56 @@
       { id: "uc08", round: "UCL 第8節", date: "01/28 05:00 JST", isoDate: "2027-01-28T05:00:00+09:00", home: "アーセナル", away: "サバフFK", score: "-", res: "", form: FORM_ROT }
     ];
 
-    const ANALYSIS_ITEMS = [
-      { tag: "最優先", title: "引き分け（5分）を勝ち切る終盤の決定力", body: "接戦でのドローを減らすため、70分以降の交代カードでPA内のシュート数を維持。", points: ["ターゲットKPI：後半の枠内シュート3本以上", "起用案：ギェケレシュ／ハフェルツ同時投入", "注意点：SB裏スペースをライスがカバー"] },
-      { tag: "中盤設計", title: "ウーデゴール×ライス×ギマランイスの前進固定", body: "右サイド偏重を抑え、左WGへの素早い展開でブロックを崩す。", points: ["ターゲットKPI：逆サイド展開からのシュート比率35%以上", "起用案：ギマランイス・スビメンディの縦パス→エゼ／ウーデゴール", "注意点：自陣ビルドアップでの横パスミスを抑制"] },
-      { tag: "守備・セット", title: "先制点後のリスク管理とセットプレー強度", body: "1点リード時のカウンター被弾を減らし、CK・FKで先行逃げ切りを狙う。", points: ["ターゲットKPI：75分以降の被カウンターシュート1本以下", "起用案：ガブリエウ＆サリバのニア・ファー分担", "注意点：不要なファウルを減らす"] }
+    let ANALYSIS_ITEMS = [
+      {
+        tag: "直近レビュー",
+        title: "第18節 フラム戦（2-1）総括：ハーフスペース侵入と終盤の耐え",
+        body: "右サイドのサカ＆ウーデゴールで幅と深さを作りつつ、ギマランイス・ライスの縦関係で中央のセカンドボール回収率を維持。先制後の押し込み局面で追加点を奪い切る再現性が課題。",
+        kpis: [["xG差", "+0.9"], ["PPDA", "9.4"], ["枠内率", "46%"]],
+        points: [
+          "ビルドアップ：3-2化で相手の1stプレスを剥がし、スビメンディ/ギマランイスが斜めの楔を供給",
+          "攻撃の出口：ツォリス・マドゥエケのアイソレーションで逆サイドの空いたニアゾーンを攻略",
+          "次節イプスウィッチ戦：低ブロック対策としてCK・FKの二次攻撃とバイタルでのワンタッチ数を増やす"
+        ]
+      },
+      {
+        tag: "勝率向上",
+        title: "接戦ドロー（5分）を勝ち切る65〜85分のゲームマネジメント",
+        body: "首位維持（41pt）に向けて最大の伸びしろは終盤の決定力とトランジション抑制。70分前後の交代で強度を落とさず、PA内のシュート本数を安定させる。",
+        kpis: [["後半xG", "1.35"], ["被カウンター", "1.1"], ["交代影響", "+0.4"]],
+        points: [
+          "ストライカー運用：ギェケレシュの背後抜け出し＋ハフェルツの空中戦・ポスト併用",
+          "守備ブロック：コンサ／サリバ／ガブリエウのライン統率でPA手前のミドルを限定",
+          "セットプレー：ニアのフリック役とファーの突入役を固定し、先制後の追加点率を改善"
+        ]
+      },
+      {
+        tag: "スカッド活用",
+        title: "過密日程（PL・FA・UCL）を乗り切る中盤＆SBローテ設計",
+        body: "1月だけで7試合が組まれる中、ライスとウーデゴールの負荷管理が鍵。メリノ、エゼ、ルイス＝スケリー、カラフィオーリの同時起用でテンポを維持する。",
+        kpis: [["連戦勝点", "2.3pt"], ["スプリント", "118回"], ["パス成功", "89%"]],
+        points: [
+          "左WGの使い分け：カットイン重視のマルティネッリ／幅と突破のツォリスを相手SBの対人守備で選択",
+          "CBローテ：モスケラ・インカピエの起用時もビルドアップの横パス速度を落とさない",
+          "リスク管理：累積警告と筋肉系疲労の兆候が出た主力は60分目安で交代"
+        ]
+      }
     ];
 
     const PLAYERS = [
-      [1,"ラヤ","GK",[2,5,4,3,1]],
+      [1,"ラヤ","GK",[2,5,4,3,1]],[13,"ケパ","GK",[2,4,4,3,1]],[30,"メリエ","GK",[2,4,4,3,1]],
       [2,"サリバ","DF",[2,5,4,4,2]],[3,"モスケラ","DF",[2,4,3,4,1]],[4,"ホワイト","DF",[3,4,4,4,2]],
       [5,"インカピエ","DF",[3,4,4,4,2]],[6,"ガブリエウ","DF",[3,5,3,4,3]],[12,"ティンバー","DF",[3,4,4,5,2]],
       [15,"コンサ","DF",[2,4,4,4,1]],[33,"カラフィオーリ","DF",[4,4,4,4,3]],[49,"ルイス＝スケリー","DF",[3,4,4,5,2]],
       [8,"ウーデゴール","MF",[5,3,5,5,4]],[10,"エゼ","MF",[5,2,4,4,4]],[23,"メリノ","MF",[4,4,4,4,3]],
       [36,"スビメンディ","MF",[3,4,5,4,2]],[39,"ギマランイス","MF",[4,4,5,5,3]],[41,"ライス","MF",[4,5,4,5,3]],[56,"ダウマン","MF",[4,2,4,4,3]],
-      [7,"サカ","FW",[5,3,5,5,5]],[11,"マルティネッリ","FW",[5,3,3,5,4]],[14,"ギェケレシュ","FW",[5,2,3,5,5]],
-      [17,"ツォリス","FW",[4,2,3,4,4]],[20,"マドゥエケ","FW",[4,2,3,5,4]],[29,"ハフェルツ","FW",[4,3,4,5,4]]
+      [7,"サカ","FW",[5,3,5,5,5]],[17,"ツォリス","FW",[4,2,3,4,4]],[20,"マドゥエケ","FW",[4,2,3,5,4]],
+      [14,"ギェケレシュ","FW",[5,2,3,5,5]],[29,"ハフェルツ","FW",[4,3,4,5,4]]
     ];
 
     const GEKISAKA_NEWS = [
-      { title: "フルハムvsアーセナル 試合記録（プレミアリーグ第18節）", date: "2026/12/31 13:10", source: "ゲキサカ（ライブドアニュース配信）", url: "https://news.livedoor.com/article/detail/33191451/" },
-      { title: "ゲキサカ：アーセナルの最新ニュース・移籍・試合記録一覧", date: "最新", source: "ゲキサカ公式", url: "https://web.gekisaka.jp/search/?q=%E3%82%A2%E3%83%BC%E3%82%BB%E3%83%8A%E3%83%AB" }
+      { title: "ゲキサカ：アーセナル クラブ詳細・最新ニュース・メンバー", date: "最新", source: "ゲキサカ公式", url: GEKISAKA_CLUB_URL },
+      { title: "フルハムvsアーセナル 試合記録（プレミアリーグ第18節）", date: "2026/12/31", source: "ゲキサカ（クラブページへ）", url: GEKISAKA_CLUB_URL }
     ];
 
     const STANDINGS = [
@@ -309,7 +348,6 @@
     }
 
     function showMatchModal(m, isUpcoming) {
-      const reopen = () => showMatchModal(m, isUpcoming);
       const pitch = document.createElement("div");
       pitch.className = "pitch";
       m.form.forEach(row => {
@@ -321,7 +359,7 @@
           const tok = document.createElement("div");
           tok.className = "p-token" + (isUpcoming ? "" : " clickable");
           tok.innerHTML = `<div class="fb">${p.num}</div><div class="p-token-name">${p.num} ${p.name}</div>${isUpcoming ? "" : `<div class="p-token-rt">${Number(p.rt).toFixed(1)}</div>`}`;
-          if (!isUpcoming) tok.onclick = () => openPlayerStatModal(p, reopen);
+          if (!isUpcoming) tok.onclick = () => openPlayerStatModal(p, () => showMatchModal(m, isUpcoming));
           line.appendChild(tok);
         });
         pitch.appendChild(line);
@@ -379,6 +417,27 @@
       document.getElementById("sync-status-upcoming").textContent = statusMsg;
     }
 
+    function renderAnalysis(updatedAtText = "") {
+      const anaEl = document.getElementById("analysis-list");
+      anaEl.innerHTML = "";
+      ANALYSIS_ITEMS.forEach(a => {
+        const kpiHtml = Array.isArray(a.kpis) && a.kpis.length
+          ? `<div class="kpi-strip">${a.kpis.map(([k, v]) => `<div class="kpi-cell">${k}<b>${v}</b></div>`).join("")}</div>`
+          : "";
+        const box = document.createElement("div");
+        box.className = "analysis-box";
+        box.innerHTML = `<div class="analysis-head"><b>${a.title}</b><span class="analysis-tag">${a.tag}</span></div><p class="analysis-body">${a.body}</p>${kpiHtml}`;
+        box.onclick = () => {
+          modalContent.innerHTML = `<div class="sub">GEMINI MATCH ANALYSIS · ${a.tag}</div><h3 style="margin:4px 0 8px;">${a.title}</h3><p class="analysis-body" style="text-align:left;">${a.body}</p>${kpiHtml}<ul class="detail-list">${(a.points || []).map(pt => `<li>${pt}</li>`).join("")}</ul><button type="button" class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>`;
+          modal.classList.add("open");
+        };
+        anaEl.appendChild(box);
+      });
+      document.getElementById("sync-status-analysis").textContent = updatedAtText
+        ? `Gemini分析フィード同期済み: ${updatedAtText}`
+        : "分析フィード未配置のため内蔵分析を表示中（試合終了後に ./analysis.json を更新すると自動反映）";
+    }
+
     function buildRadarSVG(values) {
       const size = 236, cx = 118, cy = 122, maxR = 80;
       const angle = i => (-Math.PI / 2) + (i * 2 * Math.PI / 5);
@@ -398,6 +457,7 @@
     }
 
     renderMatches();
+    renderAnalysis();
 
     if (FEED_URL) {
       fetch(FEED_URL, { cache: "no-store" })
@@ -415,17 +475,16 @@
         .catch(() => {});
     }
 
-    const anaEl = document.getElementById("analysis-list");
-    ANALYSIS_ITEMS.forEach(a => {
-      const box = document.createElement("div");
-      box.className = "analysis-box";
-      box.innerHTML = `<div class="analysis-head"><b>${a.title}</b><span class="analysis-tag">${a.tag}</span></div><p class="analysis-body">${a.body}</p>`;
-      box.onclick = () => {
-        modalContent.innerHTML = `<div class="sub">MATCH ANALYSIS · ${a.tag}</div><h3 style="margin:4px 0 8px;">${a.title}</h3><p class="analysis-body" style="text-align:left;">${a.body}</p><ul class="detail-list">${a.points.map(pt => `<li>${pt}</li>`).join("")}</ul><button type="button" class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>`;
-        modal.classList.add("open");
-      };
-      anaEl.appendChild(box);
-    });
+    if (ANALYSIS_FEED_URL) {
+      fetch(ANALYSIS_FEED_URL, { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (!data || !Array.isArray(data.items) || !data.items.length) return;
+          ANALYSIS_ITEMS = data.items;
+          renderAnalysis(data.updatedAt || "最新");
+        })
+        .catch(() => {});
+    }
 
     function renderPlayers(pos) {
       const pEl = document.getElementById("players-list");
