@@ -112,13 +112,11 @@
     }
     .line-row { display: flex; justify-content: space-around; gap: 4px; margin: 8px 0; }
     .p-token { display: flex; flex-direction: column; align-items: center; width: 68px; }
-    .p-token.clickable { cursor: pointer; }
     .fb {
       width: 38px; height: 38px; border-radius: 50%; border: 2px solid #fff;
       background: #1f2937; display: grid; place-items: center; font-size: 11px; font-weight: 800;
     }
     .p-token-name { font-size: 9px; margin-top: 3px; text-align: center; }
-    .p-token-rt { font-size: 9px; color: #86efac; font-weight: 800; }
     .stat-pills { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 8px; }
     .stat-pill { background: var(--panel-2); border-radius: 8px; padding: 6px 2px; font-size: 10px; }
     .stat-pill b { display: block; font-size: 13px; color: #ff8a8e; }
@@ -148,21 +146,21 @@
   <main>
     <section id="tab-results" class="section active">
       <div class="card">
-        <p class="card-title">過去2ヶ月以内の試合（Gemini自動更新フィード対応・タップでスタメン）</p>
+        <p class="card-title">過去2ヶ月以内の試合（API-Football / matches.json 同期・タップでスタメン）</p>
         <div id="results-list"></div>
         <div id="sync-status-past" class="sync-note"></div>
       </div>
     </section>
     <section id="tab-fixtures" class="section">
       <div class="card">
-        <p class="card-title">今後の試合予定（現在時刻＋Gemini自動更新フィードで反映）</p>
+        <p class="card-title">今後の試合予定（現在時刻＋matches.json 同期で反映）</p>
         <div id="fixtures-list"></div>
         <div id="sync-status-upcoming" class="sync-note"></div>
       </div>
     </section>
     <section id="tab-analysis" class="section">
       <div class="card">
-        <p class="card-title">Gemini戦術・データ分析（試合終了ごとに自動更新・タップで詳細）</p>
+        <p class="card-title">Gemini戦術・データ分析（analysis.json 同期・タップで詳細）</p>
         <div id="analysis-list"></div>
         <div id="sync-status-analysis" class="sync-note"></div>
       </div>
@@ -220,83 +218,35 @@
       document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === "tab-" + btn.dataset.tab));
     });
 
-    const pStat = (num, name, rt, min = "90'", g = 0, a = 0, sh = 0, pass = "88%") => ({ num, name, rt, min, g, a, sh, pass });
-
-    const FORM_A = [
-      [pStat(29,"ハフェルツ",7.7,"82'",1,0,3,"84%")],
-      [pStat(7,"サカ",7.9,"75'",0,1,2,"82%"), pStat(8,"ウーデゴール",8.4,"90'",1,1,4,"91%"), pStat(20,"マドゥエケ",7.2,"78'",0,0,2,"80%")],
-      [pStat(36,"スビメンディ",7.4,"90'",0,0,1,"90%"), pStat(41,"ライス",8.1,"90'",0,1,2,"92%")],
-      [pStat(5,"インカピエ",7.2,"90'",0,0,0,"89%"), pStat(6,"ガブリエウ",6.8,"90'",0,0,1,"87%"), pStat(2,"サリバ",6.6,"90'",0,0,0,"91%"), pStat(12,"ティンバー",6.4,"84'",0,0,1,"85%")],
-      [pStat(1,"ラヤ",6.3,"90'",0,0,0,"79%")]
-    ];
-    const FORM_B = [
-      [pStat(14,"ギェケレシュ",8.1,"82'",1,0,4,"80%")],
-      [pStat(11,"マルティネッリ",7.8,"80'",1,0,3,"82%"), pStat(8,"ウーデゴール",8.2,"90'",0,1,3,"91%"), pStat(7,"サカ",8.0,"88'",0,1,3,"87%")],
-      [pStat(41,"ライス",7.8,"90'",0,0,2,"91%"), pStat(36,"スビメンディ",7.5,"90'",0,0,1,"93%")],
-      [pStat(33,"カラフィオーリ",7.3,"85'",0,0,1,"88%"), pStat(6,"ガブリエウ",7.5,"90'",0,0,2,"89%"), pStat(2,"サリバ",7.4,"90'",0,0,0,"92%"), pStat(12,"ティンバー",7.2,"84'",0,0,1,"86%")],
-      [pStat(1,"ラヤ",7.1,"90'",0,0,0,"82%")]
-    ];
-    const FORM_ROT = [
-      [[14,"ギェケレシュ"]],
-      [[17,"ツォリス"],[10,"エゼ"],[20,"マドゥエケ"]],
-      [[23,"メリノ"],[39,"ギマランイス"]],
-      [[49,"ルイス＝スケリー"],[15,"コンサ"],[5,"インカピエ"],[4,"ホワイト"]],
-      [[1,"ラヤ"]]
-    ];
-
     let ALL_MATCHES = [
-      { id: "pl18", round: "第18節", date: "12/31 JST", isoDate: "2026-12-31T04:30:00+09:00", home: "フラム", away: "アーセナル", score: "1-2", res: "W", form: FORM_A },
-      { id: "pl17", round: "第17節", date: "12/28 JST", isoDate: "2026-12-28T01:30:00+09:00", home: "C・パレス", away: "アーセナル", score: "1-1", res: "D", form: FORM_B },
-      { id: "pl16", round: "第16節", date: "12/21 JST", isoDate: "2026-12-21T01:30:00+09:00", home: "アーセナル", away: "マンU", score: "3-2", res: "W", form: FORM_A },
-      { id: "pl15", round: "第15節", date: "12/14 JST", isoDate: "2026-12-14T01:30:00+09:00", home: "アーセナル", away: "ボーンマス", score: "4-1", res: "W", form: FORM_B },
-      { id: "pl14", round: "第14節", date: "12/07 JST", isoDate: "2026-12-07T01:30:00+09:00", home: "トッテナム", away: "アーセナル", score: "1-1", res: "D", form: FORM_A },
-      { id: "pl13", round: "第13節", date: "12/03 JST", isoDate: "2026-12-03T05:00:00+09:00", home: "ブレントフォード", away: "アーセナル", score: "1-1", res: "D", form: FORM_ROT },
-      { id: "pl12", round: "第12節", date: "11/30 JST", isoDate: "2026-11-30T01:30:00+09:00", home: "アーセナル", away: "マンC", score: "2-2", res: "D", form: FORM_B },
-      { id: "pl11", round: "第11節", date: "11/22 JST", isoDate: "2026-11-22T02:00:00+09:00", home: "ニューカッスル", away: "アーセナル", score: "2-2", res: "D", form: FORM_A },
-      { id: "pl10", round: "第10節", date: "11/08 JST", isoDate: "2026-11-08T00:00:00+09:00", home: "アーセナル", away: "ハル", score: "1-0", res: "W", form: FORM_B },
-      { id: "pl09", round: "第9節",  date: "11/02 JST", isoDate: "2026-11-02T00:00:00+09:00", home: "リヴァプール", away: "アーセナル", score: "0-1", res: "W", form: FORM_A },
-
-      { id: "pl19", round: "PL 第19節", date: "01/03 00:00 JST", isoDate: "2027-01-03T00:00:00+09:00", home: "アーセナル", away: "イプスウィッチ", score: "-", res: "", form: FORM_B },
-      { id: "pl20", round: "PL 第20節", date: "01/06 04:30 JST", isoDate: "2027-01-06T04:30:00+09:00", home: "アーセナル", away: "ブレントフォード", score: "-", res: "", form: FORM_A },
-      { id: "fa03", round: "FAカップ",  date: "01/09 04:45 JST", isoDate: "2027-01-09T04:45:00+09:00", home: "ブラッドフォード", away: "アーセナル", score: "-", res: "", form: FORM_ROT },
-      { id: "pl21", round: "PL 第21節", date: "01/17 00:00 JST", isoDate: "2027-01-17T00:00:00+09:00", home: "ハル・シティ", away: "アーセナル", score: "-", res: "", form: FORM_A },
-      { id: "uc07", round: "UCL 第7節", date: "01/21 05:00 JST", isoDate: "2027-01-21T05:00:00+09:00", home: "レアル・ベティス", away: "アーセナル", score: "-", res: "", form: FORM_B },
-      { id: "pl22", round: "PL 第22節", date: "01/24 02:30 JST", isoDate: "2027-01-24T02:30:00+09:00", home: "アーセナル", away: "ニューカッスル", score: "-", res: "", form: FORM_A },
-      { id: "uc08", round: "UCL 第8節", date: "01/28 05:00 JST", isoDate: "2027-01-28T05:00:00+09:00", home: "アーセナル", away: "サバフFK", score: "-", res: "", form: FORM_ROT }
+      { id: "pl18", round: "第18節", date: "12/31 JST", isoDate: "2026-12-31T04:30:00+09:00", home: "フラム", away: "アーセナル", score: "1-2", res: "W", form: [] },
+      { id: "pl17", round: "第17節", date: "12/28 JST", isoDate: "2026-12-28T04:00:00+09:00", home: "C・パレス", away: "アーセナル", score: "1-1", res: "D", form: [] },
+      { id: "pl16", round: "第16節", date: "12/21 JST", isoDate: "2026-12-21T01:30:00+09:00", home: "アーセナル", away: "マンU", score: "3-2", res: "W", form: [] },
+      { id: "pl15", round: "第15節", date: "12/14 JST", isoDate: "2026-12-14T01:30:00+09:00", home: "アーセナル", away: "ボーンマス", score: "4-1", res: "W", form: [] },
+      { id: "pl14", round: "第14節", date: "12/07 JST", isoDate: "2026-12-07T01:30:00+09:00", home: "トッテナム", away: "アーセナル", score: "1-1", res: "D", form: [] },
+      { id: "pl13", round: "第13節", date: "12/03 JST", isoDate: "2026-12-03T05:00:00+09:00", home: "ブレントフォード", away: "アーセナル", score: "1-1", res: "D", form: [] },
+      { id: "pl12", round: "第12節", date: "11/30 JST", isoDate: "2026-11-30T01:30:00+09:00", home: "アーセナル", away: "マンC", score: "2-2", res: "D", form: [] },
+      { id: "pl11", round: "第11節", date: "11/22 JST", isoDate: "2026-11-22T02:00:00+09:00", home: "ニューカッスル", away: "アーセナル", score: "2-2", res: "D", form: [] },
+      { id: "pl10", round: "第10節", date: "11/08 JST", isoDate: "2026-11-08T00:00:00+09:00", home: "アーセナル", away: "ハル", score: "1-0", res: "W", form: [] },
+      { id: "pl09", round: "第9節",  date: "11/02 JST", isoDate: "2026-11-02T00:00:00+09:00", home: "リヴァプール", away: "アーセナル", score: "0-1", res: "W", form: [] },
+      { id: "pl19", round: "PL 第19節", date: "01/03 00:00 JST", isoDate: "2027-01-03T00:00:00+09:00", home: "アーセナル", away: "イプスウィッチ", score: "-", res: "", form: [] },
+      { id: "pl20", round: "PL 第20節", date: "01/06 04:30 JST", isoDate: "2027-01-06T04:30:00+09:00", home: "アーセナル", away: "ブレントフォード", score: "-", res: "", form: [] },
+      { id: "fa03", round: "FAカップ",  date: "01/09 04:45 JST", isoDate: "2027-01-09T04:45:00+09:00", home: "ブラッドフォード", away: "アーセナル", score: "-", res: "", form: [] },
+      { id: "pl21", round: "PL 第21節", date: "01/17 00:00 JST", isoDate: "2027-01-17T00:00:00+09:00", home: "ハル・シティ", away: "アーセナル", score: "-", res: "", form: [] },
+      { id: "uc07", round: "UCL 第7節", date: "01/21 05:00 JST", isoDate: "2027-01-21T05:00:00+09:00", home: "レアル・ベティス", away: "アーセナル", score: "-", res: "", form: [] },
+      { id: "pl22", round: "PL 第22節", date: "01/24 02:30 JST", isoDate: "2027-01-24T02:30:00+09:00", home: "アーセナル", away: "ニューカッスル", score: "-", res: "", form: [] },
+      { id: "uc08", round: "UCL 第8節", date: "01/28 05:00 JST", isoDate: "2027-01-28T05:00:00+09:00", home: "アーセナル", away: "サバフFK", score: "-", res: "", form: [] }
     ];
 
     let ANALYSIS_ITEMS = [
       {
-        tag: "直近レビュー",
-        title: "第18節 フラム戦（2-1）総括：ハーフスペース侵入と終盤の耐え",
-        body: "右サイドのサカ＆ウーデゴールで幅と深さを作りつつ、ギマランイス・ライスの縦関係で中央のセカンドボール回収率を維持。先制後の押し込み局面で追加点を奪い切る再現性が課題。",
-        kpis: [["xG差", "+0.9"], ["PPDA", "9.4"], ["枠内率", "46%"]],
+        tag: "自動更新待ち",
+        title: "試合終了後のGemini分析フィード待機中",
+        body: "GitHub Actions で matches.json / analysis.json が生成されると、最新の試合結果・スタメン・戦術分析が自動反映されます。",
+        kpis: [["順位", "1位"], ["勝点", "41pt"], ["消化", "18試合"]],
         points: [
-          "ビルドアップ：3-2化で相手の1stプレスを剥がし、スビメンディ/ギマランイスが斜めの楔を供給",
-          "攻撃の出口：ツォリス・マドゥエケのアイソレーションで逆サイドの空いたニアゾーンを攻略",
-          "次節イプスウィッチ戦：低ブロック対策としてCK・FKの二次攻撃とバイタルでのワンタッチ数を増やす"
-        ]
-      },
-      {
-        tag: "勝率向上",
-        title: "接戦ドロー（5分）を勝ち切る65〜85分のゲームマネジメント",
-        body: "首位維持（41pt）に向けて最大の伸びしろは終盤の決定力とトランジション抑制。70分前後の交代で強度を落とさず、PA内のシュート本数を安定させる。",
-        kpis: [["後半xG", "1.35"], ["被カウンター", "1.1"], ["交代影響", "+0.4"]],
-        points: [
-          "ストライカー運用：ギェケレシュの背後抜け出し＋ハフェルツの空中戦・ポスト併用",
-          "守備ブロック：コンサ／サリバ／ガブリエウのライン統率でPA手前のミドルを限定",
-          "セットプレー：ニアのフリック役とファーの突入役を固定し、先制後の追加点率を改善"
-        ]
-      },
-      {
-        tag: "スカッド活用",
-        title: "過密日程（PL・FA・UCL）を乗り切る中盤＆SBローテ設計",
-        body: "1月だけで7試合が組まれる中、ライスとウーデゴールの負荷管理が鍵。メリノ、エゼ、ルイス＝スケリー、カラフィオーリの同時起用でテンポを維持する。",
-        kpis: [["連戦勝点", "2.3pt"], ["スプリント", "118回"], ["パス成功", "89%"]],
-        points: [
-          "左WGの使い分け：カットイン重視のマルティネッリ／幅と突破のツォリスを相手SBの対人守備で選択",
-          "CBローテ：モスケラ・インカピエの起用時もビルドアップの横パス速度を落とさない",
-          "リスク管理：累積警告と筋肉系疲労の兆候が出た主力は60分目安で交代"
+          "スタメンは仮配置を表示せず、確定データ取得時のみピッチ図に表示します",
+          "未取得の試合はモーダルからGoogle検索へワンタップで移動できます"
         ]
       }
     ];
@@ -313,8 +263,7 @@
     ];
 
     const GEKISAKA_NEWS = [
-      { title: "ゲキサカ：アーセナル クラブ詳細・最新ニュース・メンバー", date: "最新", source: "ゲキサカ公式", url: GEKISAKA_CLUB_URL },
-      { title: "フルハムvsアーセナル 試合記録（プレミアリーグ第18節）", date: "2026/12/31", source: "ゲキサカ（クラブページへ）", url: GEKISAKA_CLUB_URL }
+      { title: "ゲキサカ：アーセナル クラブ詳細・最新ニュース・メンバー", date: "最新", source: "ゲキサカ公式", url: GEKISAKA_CLUB_URL }
     ];
 
     const STANDINGS = [
@@ -329,46 +278,52 @@
 
     const LABELS = ["攻撃","守備","パス","走力","決定力"];
 
-    function openPlayerStatModal(p, backFn) {
-      modalContent.innerHTML = `
-        <div class="sub">PLAYER MATCH STATS</div>
-        <h3 style="margin:4px 0 8px;">#${p.num} ${p.name} <span class="pill W">${Number(p.rt).toFixed(1)}</span></h3>
-        <div class="stat-pills">
-          <div class="stat-pill">出場<b>${p.min}</b></div>
-          <div class="stat-pill">得点<b>${p.g}</b></div>
-          <div class="stat-pill">アシスト<b>${p.a}</b></div>
-          <div class="stat-pill">シュート<b>${p.sh}</b></div>
-          <div class="stat-pill">パス率<b>${p.pass}</b></div>
-        </div>
-        ${backFn ? `<button type="button" class="btn-close" id="back-form-btn">フォーメーションに戻る</button>` : ""}
-        <button type="button" class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>
-      `;
-      if (backFn) document.getElementById("back-form-btn").onclick = backFn;
-      modal.classList.add("open");
-    }
-
     function showMatchModal(m, isUpcoming) {
+      const formRows = Array.isArray(m.form) ? m.form : [];
+      const googleQuery = encodeURIComponent(`${m.home} vs ${m.away}`);
+      const googleUrl = `https://www.google.com/search?q=${googleQuery}`;
+
+      if (!formRows.length) {
+        modalContent.innerHTML = `
+          <div class="sub">${m.round} · ${m.date}</div>
+          <h3 style="margin:4px 0 6px;">${m.home} ${m.score} ${m.away}</h3>
+          <p class="analysis-body" style="margin:12px 0;color:var(--muted);">
+            ${isUpcoming
+              ? "公式スタメンは試合開始の約1時間前にGoogle・APIで更新されます。"
+              : "この試合の確定スタメンは未取得です（matches.json 反映待ち）。"}
+          </p>
+          <a class="news-hero" href="${googleUrl}" target="_blank" rel="noopener noreferrer">
+            Googleで公式スタメン・スタッツを見る ↗
+          </a>
+          <button type="button" class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>
+        `;
+        modal.classList.add("open");
+        return;
+      }
+
       const pitch = document.createElement("div");
       pitch.className = "pitch";
-      m.form.forEach(row => {
+      formRows.forEach(row => {
         const line = document.createElement("div");
         line.className = "line-row";
         row.forEach(item => {
-          const isObj = typeof item === "object" && !Array.isArray(item);
-          const p = isObj ? item : pStat(item[0], item[1], 7.4, "予想");
+          const num = Array.isArray(item) ? item[0] : item.num;
+          const name = Array.isArray(item) ? item[1] : item.name;
           const tok = document.createElement("div");
-          tok.className = "p-token" + (isUpcoming ? "" : " clickable");
-          tok.innerHTML = `<div class="fb">${p.num}</div><div class="p-token-name">${p.num} ${p.name}</div>${isUpcoming ? "" : `<div class="p-token-rt">${Number(p.rt).toFixed(1)}</div>`}`;
-          if (!isUpcoming) tok.onclick = () => openPlayerStatModal(p, () => showMatchModal(m, isUpcoming));
+          tok.className = "p-token";
+          tok.innerHTML = `<div class="fb">${num}</div><div class="p-token-name">${num} ${name}</div>`;
           line.appendChild(tok);
         });
         pitch.appendChild(line);
       });
 
       modalContent.innerHTML = `
-        <div class="sub">${m.round} · ${m.date}</div>
+        <div class="sub">${m.round} · ${m.date} · 確定スタメン</div>
         <h3 style="margin:4px 0 6px;">${m.home} ${m.score} ${m.away}</h3>
         <div id="pitch-mount"></div>
+        <a class="news-item" style="margin-top:10px;text-align:center;" href="${googleUrl}" target="_blank" rel="noopener noreferrer">
+          Googleで詳細スタッツ・交代記録を見る ↗
+        </a>
         <button type="button" class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>
       `;
       document.getElementById("pitch-mount").appendChild(pitch);
@@ -405,14 +360,14 @@
       upcoming.forEach(f => {
         const row = document.createElement("div");
         row.className = "match-row";
-        row.innerHTML = `<div><b>${f.date}</b><div class="sub">${f.round}</div></div><div><b>${f.home} vs ${f.away}</b></div><div class="sub">配置▸</div>`;
+        row.innerHTML = `<div><b>${f.date}</b><div class="sub">${f.round}</div></div><div><b>${f.home} vs ${f.away}</b></div><div class="sub">詳細▸</div>`;
         row.onclick = () => showMatchModal(f, true);
         fixEl.appendChild(row);
       });
 
       const statusMsg = updatedAtText
-        ? `Geminiフィード同期済み: ${updatedAtText}`
-        : "Geminiフィード未配置のため内蔵データ表示中（./matches.json を追加すると自動反映）";
+        ? `API-Football / matches.json 同期済み: ${updatedAtText}`
+        : "matches.json 未反映のため内蔵日程を表示中（スタメンは取得後に表示）";
       document.getElementById("sync-status-past").textContent = statusMsg;
       document.getElementById("sync-status-upcoming").textContent = statusMsg;
     }
@@ -428,14 +383,14 @@
         box.className = "analysis-box";
         box.innerHTML = `<div class="analysis-head"><b>${a.title}</b><span class="analysis-tag">${a.tag}</span></div><p class="analysis-body">${a.body}</p>${kpiHtml}`;
         box.onclick = () => {
-          modalContent.innerHTML = `<div class="sub">GEMINI MATCH ANALYSIS · ${a.tag}</div><h3 style="margin:4px 0 8px;">${a.title}</h3><p class="analysis-body" style="text-align:left;">${a.body}</p>${kpiHtml}<ul class="detail-list">${(a.points || []).map(pt => `<li>${pt}</li>`).join("")}</ul><button type="button" class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>`;
+          modalContent.innerHTML = `<div class="sub">MATCH ANALYSIS · ${a.tag}</div><h3 style="margin:4px 0 8px;">${a.title}</h3><p class="analysis-body" style="text-align:left;">${a.body}</p>${kpiHtml}<ul class="detail-list">${(a.points || []).map(pt => `<li>${pt}</li>`).join("")}</ul><button type="button" class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>`;
           modal.classList.add("open");
         };
         anaEl.appendChild(box);
       });
       document.getElementById("sync-status-analysis").textContent = updatedAtText
-        ? `Gemini分析フィード同期済み: ${updatedAtText}`
-        : "分析フィード未配置のため内蔵分析を表示中（試合終了後に ./analysis.json を更新すると自動反映）";
+        ? `analysis.json 同期済み: ${updatedAtText}`
+        : "analysis.json 未反映のため待機表示中";
     }
 
     function buildRadarSVG(values) {
