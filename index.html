@@ -1,505 +1,290 @@
 <!DOCTYPE html>
-<html lang="ja">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arsenal Hub — 2026-27</title>
-  <style>
-    :root {
-      --bg: #0c0d10; --panel: #16181f; --panel-2: #1f232d;
-      --text: #f3f5f8; --muted: #9aa3b2; --red: #ef0107; --red-dark: #9c0005;
-      --border: rgba(255,255,255,0.09);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
-      background: radial-gradient(circle at top, #28070a 0%, var(--bg) 48%);
-      color: var(--text); min-height: 100vh; padding-bottom: 40px;
-    }
-    .sticky-top {
-      position: sticky; top: 0; z-index: 30; backdrop-filter: blur(12px);
-      background: rgba(12,13,16,0.95); border-bottom: 1px solid var(--border);
-    }
-    header { padding: 12px 16px 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .crest {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--red), var(--red-dark));
-      display: grid; place-items: center; font-weight: 800; font-size: 13px;
-    }
-    h1 { margin: 0; font-size: 16px; }
-    .sub { font-size: 11px; color: var(--muted); }
-    .badge-pos {
-      background: rgba(239,1,7,0.18); border: 1px solid rgba(239,1,7,0.45);
-      color: #ff8a8e; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
-    }
-    .top-nav {
-      display: flex; gap: 6px; overflow-x: auto; padding: 4px 12px 10px;
-      -webkit-overflow-scrolling: touch; scrollbar-width: none;
-    }
-    .top-nav::-webkit-scrollbar { display: none; }
-    .top-nav button {
-      flex: 0 0 auto; background: var(--panel-2); border: 1px solid var(--border);
-      color: var(--muted); font-size: 12px; font-weight: 700; padding: 8px 14px;
-      border-radius: 999px; cursor: pointer; touch-action: manipulation;
-    }
-    .top-nav button.active { background: var(--red); border-color: var(--red); color: #fff; }
-    main { max-width: 920px; margin: 0 auto; padding: 14px; }
-    .section { display: none; }
-    .section.active { display: block; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
-    .card-title { font-size: 13px; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
-    .filter-row { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
-    .chip {
-      border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
-      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .chip.active { background: var(--red); border-color: var(--red); color: #fff; }
-    .match-row {
-      display: grid; grid-template-columns: 92px 1fr auto; align-items: center; gap: 10px;
-      padding: 11px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--border);
-      margin-bottom: 8px; cursor: pointer;
-    }
-    .pill { display: inline-block; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 700; margin-left: 6px; }
-    .W { background: rgba(22,163,74,0.2); color: #4ade80; }
-    .D { background: rgba(217,119,6,0.2); color: #fbbf24; }
-    .L { background: rgba(220,38,38,0.2); color: #f87171; }
-    .score { font-weight: 800; font-size: 15px; text-align: right; }
-    .players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-    .player-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; cursor: pointer; }
-    .p-num { font-size: 10px; color: #ff8a8e; font-weight: 800; }
-    .p-name { font-size: 13px; font-weight: 700; }
-    a.news-item {
-      display: block; text-decoration: none; color: inherit; background: var(--panel-2);
-      border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 8px;
-    }
-    a.news-hero {
-      display: block; text-decoration: none; color: #fff;
-      background: linear-gradient(135deg, #ef0107, #9c0005);
-      border-radius: 12px; padding: 13px 14px; margin-bottom: 10px; font-weight: 800; text-align: center;
-    }
-    .link-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    .link-btn {
-      display: block; text-decoration: none; color: #fff; background: var(--panel-2);
-      border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px;
-      font-size: 12px; font-weight: 700; text-align: center;
-    }
-    .link-btn.primary { background: linear-gradient(135deg, #ef0107, #9c0005); border-color: transparent; }
-    .analysis-box {
-      background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; margin-bottom: 10px; cursor: pointer;
-    }
-    .analysis-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
-    .analysis-tag {
-      font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
-      background: rgba(239,1,7,0.2); color: #ff8a8e;
-    }
-    .analysis-body { font-size: 12px; color: var(--text); line-height: 1.6; margin: 0; }
-    .kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
-    .kpi-cell { background: rgba(255,255,255,0.04); border-radius: 8px; padding: 6px 8px; font-size: 11px; }
-    .kpi-cell b { display: block; font-size: 13px; color: #ff8a8e; }
-    .detail-list { text-align: left; margin: 10px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.7; color: #e5e7eb; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 7px 4px; border-bottom: 1px solid var(--border); text-align: left; }
-    tr.ars { background: rgba(239,1,7,0.16); font-weight: 700; }
-    .num { text-align: right; font-variant-numeric: tabular-nums; }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.82);
-      display: none; align-items: center; justify-content: center; padding: 12px; z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
-      background: #101720; border: 1px solid rgba(255,255,255,0.14); border-radius: 18px; padding: 14px;
-      text-align: center;
-    }
-    .pitch {
-      background: repeating-linear-gradient(to bottom, #16422b 0 44px, #1b4f34 44px 88px);
-      border: 2px solid rgba(255,255,255,0.28); border-radius: 14px; padding: 10px 6px; margin-top: 8px;
-    }
-    .line-row { display: flex; justify-content: space-around; gap: 4px; margin: 8px 0; }
-    .p-token { display: flex; flex-direction: column; align-items: center; width: 68px; }
-    .fb {
-      width: 38px; height: 38px; border-radius: 50%; border: 2px solid #fff;
-      background: #1f2937; display: grid; place-items: center; font-size: 11px; font-weight: 800;
-    }
-    .p-token-name { font-size: 9px; margin-top: 3px; text-align: center; }
-    .stat-pills { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 8px; }
-    .stat-pill { background: var(--panel-2); border-radius: 8px; padding: 6px 2px; font-size: 10px; }
-    .stat-pill b { display: block; font-size: 13px; color: #ff8a8e; }
-    .btn-close { margin-top: 10px; width: 100%; padding: 10px; border-radius: 10px; border: 0; background: var(--panel-2); color: #fff; font-weight: 700; cursor: pointer; }
-    .sync-note { font-size: 11px; color: var(--muted); margin-top: 8px; }
-  </style>
-</head>
-<body>
-  <div class="sticky-top">
-    <header>
-      <div class="brand">
-        <div class="crest">AFC</div>
-        <div><h1>Arsenal Hub</h1><div class="sub">2026-27 Premier League (JST)</div></div>
-      </div>
-      <div class="badge-pos">1位 · 41pt</div>
-    </header>
-    <nav class="top-nav" id="top-nav">
-      <button type="button" class="active" data-tab="results">過去試合</button>
-      <button type="button" data-tab="fixtures">今後の日程</button>
-      <button type="button" data-tab="analysis">分析</button>
-      <button type="button" data-tab="players">全選手</button>
-      <button type="button" data-tab="news">ニュース</button>
-      <button type="button" data-tab="standings">順位表</button>
-    </nav>
-  </div>
+# === 1. .github/workflows/update-matches.yml ===
+name: Update Arsenal Matches & Analysis
 
-  <main>
-    <section id="tab-results" class="section active">
-      <div class="card">
-        <p class="card-title">過去2ヶ月以内の試合（アプリ内スタッツ＋外部リンク・タップで詳細）</p>
-        <div id="results-list"></div>
-        <div id="sync-status-past" class="sync-note"></div>
-      </div>
-    </section>
-    <section id="tab-fixtures" class="section">
-      <div class="card">
-        <p class="card-title">今後の試合予定（現在時刻＋matches.json 同期・タップでリンク確認）</p>
-        <div id="fixtures-list"></div>
-        <div id="sync-status-upcoming" class="sync-note"></div>
-      </div>
-    </section>
-    <section id="tab-analysis" class="section">
-      <div class="card">
-        <p class="card-title">Gemini戦術・データ分析（analysis.json 同期・タップで詳細）</p>
-        <div id="analysis-list"></div>
-        <div id="sync-status-analysis" class="sync-note"></div>
-      </div>
-    </section>
-    <section id="tab-players" class="section">
-      <div class="card">
-        <p class="card-title">全選手（タップで5角形レーダーチャート）</p>
-        <div class="filter-row" id="pos-filters">
-          <button type="button" class="chip active" data-pos="ALL">全員</button>
-          <button type="button" class="chip" data-pos="GK">GK</button>
-          <button type="button" class="chip" data-pos="DF">DF</button>
-          <button type="button" class="chip" data-pos="MF">MF</button>
-          <button type="button" class="chip" data-pos="FW">FW</button>
-        </div>
-        <div id="players-list" class="players-grid"></div>
-      </div>
-    </section>
-    <section id="tab-news" class="section">
-      <div class="card">
-        <p class="card-title">ゲキサカ：アーセナル関連ニュース（タップでゲキサカへ）</p>
-        <a class="news-hero" href="https://web.gekisaka.jp/club/detail?club_id=493&code=arsenal" target="_blank" rel="noopener noreferrer">
-          ゲキサカでアーセナルの最新ニュース・メンバーを見る ↗
-        </a>
-        <div id="news-list"></div>
-      </div>
-    </section>
-    <section id="tab-standings" class="section">
-      <div class="card">
-        <p class="card-title">プレミアリーグ順位表（全20チーム・第18節終了時点）</p>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead><tr><th>#</th><th>クラブ</th><th class="num">試</th><th class="num">勝</th><th class="num">分</th><th class="num">負</th><th class="num">得失</th><th class="num">点</th></tr></thead>
-            <tbody id="standings-body"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
+on:
+  schedule:
+    - cron: "5 * * * *"
+  workflow_dispatch:
 
-  <div id="modal" class="modal-backdrop"><div class="modal" id="modal-content"></div></div>
+permissions:
+  contents: write
 
-  <script>
-    const FEED_URL = "./matches.json";
-    const ANALYSIS_FEED_URL = "./analysis.json";
-    const GEKISAKA_CLUB_URL = "https://web.gekisaka.jp/club/detail?club_id=493&code=arsenal";
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    const modal = document.getElementById("modal");
-    const modalContent = document.getElementById("modal-content");
-    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
-    document.getElementById("top-nav").addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-tab]");
-      if (!btn) return;
-      document.querySelectorAll("#top-nav button").forEach(b => b.classList.toggle("active", b === btn));
-      document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === "tab-" + btn.dataset.tab));
-    });
+      - name: Fetch fixtures, lineups & player stats
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+        run: node scripts/update_matches.mjs
 
-    let ALL_MATCHES = [
-      { id: "pl18", round: "第18節", date: "12/31 JST", isoDate: "2026-12-31T04:30:00+09:00", home: "フラム", away: "アーセナル", score: "1-2", res: "W", form: [], playerStats: [] },
-      { id: "pl17", round: "第17節", date: "12/28 JST", isoDate: "2026-12-28T04:00:00+09:00", home: "C・パレス", away: "アーセナル", score: "1-1", res: "D", form: [], playerStats: [] },
-      { id: "pl16", round: "第16節", date: "12/21 JST", isoDate: "2026-12-21T01:30:00+09:00", home: "アーセナル", away: "マンU", score: "3-2", res: "W", form: [], playerStats: [] },
-      { id: "pl15", round: "第15節", date: "12/14 JST", isoDate: "2026-12-14T01:30:00+09:00", home: "アーセナル", away: "ボーンマス", score: "4-1", res: "W", form: [], playerStats: [] },
-      { id: "pl14", round: "第14節", date: "12/07 JST", isoDate: "2026-12-07T01:30:00+09:00", home: "トッテナム", away: "アーセナル", score: "1-1", res: "D", form: [], playerStats: [] },
-      { id: "pl13", round: "第13節", date: "12/03 JST", isoDate: "2026-12-03T05:00:00+09:00", home: "ブレントフォード", away: "アーセナル", score: "1-1", res: "D", form: [], playerStats: [] },
-      { id: "pl12", round: "第12節", date: "11/30 JST", isoDate: "2026-11-30T01:30:00+09:00", home: "アーセナル", away: "マンC", score: "2-2", res: "D", form: [], playerStats: [] },
-      { id: "pl11", round: "第11節", date: "11/22 JST", isoDate: "2026-11-22T02:00:00+09:00", home: "ニューカッスル", away: "アーセナル", score: "2-2", res: "D", form: [], playerStats: [] },
-      { id: "pl10", round: "第10節", date: "11/08 JST", isoDate: "2026-11-08T00:00:00+09:00", home: "アーセナル", away: "ハル", score: "1-0", res: "W", form: [], playerStats: [] },
-      { id: "pl09", round: "第9節",  date: "11/02 JST", isoDate: "2026-11-02T00:00:00+09:00", home: "リヴァプール", away: "アーセナル", score: "0-1", res: "W", form: [], playerStats: [] },
-      { id: "pl19", round: "PL 第19節", date: "01/03 00:00 JST", isoDate: "2027-01-03T00:00:00+09:00", home: "アーセナル", away: "イプスウィッチ", score: "-", res: "", form: [], playerStats: [] },
-      { id: "pl20", round: "PL 第20節", date: "01/06 04:30 JST", isoDate: "2027-01-06T04:30:00+09:00", home: "アーセナル", away: "ブレントフォード", score: "-", res: "", form: [], playerStats: [] },
-      { id: "fa03", round: "FAカップ",  date: "01/09 04:45 JST", isoDate: "2027-01-09T04:45:00+09:00", home: "ブラッドフォード", away: "アーセナル", score: "-", res: "", form: [], playerStats: [] },
-      { id: "pl21", round: "PL 第21節", date: "01/17 00:00 JST", isoDate: "2027-01-17T00:00:00+09:00", home: "ハル・シティ", away: "アーセナル", score: "-", res: "", form: [], playerStats: [] },
-      { id: "uc07", round: "UCL 第7節", date: "01/21 05:00 JST", isoDate: "2027-01-21T05:00:00+09:00", home: "レアル・ベティス", away: "アーセナル", score: "-", res: "", form: [], playerStats: [] },
-      { id: "pl22", round: "PL 第22節", date: "01/24 02:30 JST", isoDate: "2027-01-24T02:30:00+09:00", home: "アーセナル", away: "ニューカッスル", score: "-", res: "", form: [], playerStats: [] },
-      { id: "uc08", round: "UCL 第8節", date: "01/28 05:00 JST", isoDate: "2027-01-28T05:00:00+09:00", home: "アーセナル", away: "サバフFK", score: "-", res: "", form: [], playerStats: [] }
-    ];
+      - name: Generate post-match analysis with Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/update_analysis.mjs
 
-    let ANALYSIS_ITEMS = [
-      {
-        tag: "自動更新待ち",
-        title: "試合終了後のGemini分析フィード待機中",
-        body: "GitHub Actions で matches.json / analysis.json が生成されると、最新の試合結果・選手スタッツ・戦術分析が自動反映されます。",
-        kpis: [["順位", "1位"], ["勝点", "41pt"], ["消化", "18試合"]],
-        points: [
-          "過去試合はアプリ内の選手スタッツ表と外部リンク（Google / ゲキサカ）を併記します",
-          "未取得の試合もワンタップでGoogleの試合ページへ移動できます"
-        ]
+      - name: Commit and push if changed
+        run: |
+          if [ -n "$(git status --porcelain matches.json analysis.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add matches.json analysis.json
+            git commit -m "chore: auto-update matches.json and analysis.json"
+            git push
+          else
+            echo "No changes to commit."
+          fi
+
+# === 2. scripts/update_matches.mjs ===
+import fs from "node:fs";
+
+const API_KEY = process.env.API_FOOTBALL_KEY;
+if (!API_KEY) {
+  console.error("API_FOOTBALL_KEY is missing.");
+  process.exit(1);
+}
+
+const ARSENAL_ID = 42;
+const SEASON = 2026;
+const BASE = "https://v3.football.api-sports.io";
+const MAX_EXTRA_CALLS_PER_RUN = 25;
+
+async function apiGet(path) {
+  const res = await fetch(`${BASE}${path}`, {
+    headers: { "x-apisports-key": API_KEY }
+  });
+  if (!res.ok) throw new Error(`API error ${res.status}: ${path}`);
+  const data = await res.json();
+  if (data.errors && Object.keys(data.errors).length) {
+    throw new Error(`API response error: ${JSON.stringify(data.errors)}`);
+  }
+  return data.response || [];
+}
+
+function formatLineupToRows(lineupObj) {
+  if (!lineupObj || !Array.isArray(lineupObj.startXI) || !lineupObj.startXI.length) {
+    return [];
+  }
+  const rowsMap = new Map();
+  for (const item of lineupObj.startXI) {
+    const p = item.player;
+    if (!p) continue;
+    const [rowStr] = (p.grid || "1:1").split(":");
+    const rowNum = Number(rowStr) || 1;
+    if (!rowsMap.has(rowNum)) rowsMap.set(rowNum, []);
+    rowsMap.get(rowNum).push([p.number ?? "", p.name ?? ""]);
+  }
+  return Array.from(rowsMap.keys())
+    .sort((a, b) => b - a)
+    .map((k) => rowsMap.get(k));
+}
+
+function formatPlayerStats(playersBlock) {
+  if (!playersBlock || !Array.isArray(playersBlock.players)) return [];
+  return playersBlock.players
+    .map((entry) => {
+      const p = entry.player || {};
+      const st = (entry.statistics && entry.statistics[0]) || {};
+      const mins = st.games?.minutes;
+      return {
+        num: p.number ?? st.games?.number ?? "-",
+        name: p.name ?? "",
+        min: mins !== null && mins !== undefined ? `${mins}'` : "-",
+        rating: st.games?.rating ? Number(st.games.rating).toFixed(1) : "-",
+        goals: st.goals?.total ?? 0,
+        assists: st.goals?.assists ?? 0,
+        shots: st.shots?.total ?? 0,
+        passAcc: st.passes?.accuracy ? `${st.passes.accuracy}%` : "-"
+      };
+    })
+    .filter((row) => row.min !== "-" || row.rating !== "-");
+}
+
+function toJstDisplay(isoStr) {
+  const d = new Date(isoStr);
+  const fmt = new Intl.DateTimeFormat("ja-JP", {
+    timeZone: "Asia/Tokyo",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  });
+  return `${fmt.format(d)} JST`;
+}
+
+async function main() {
+  const fixtures = await apiGet(`/fixtures?team=${ARSENAL_ID}&season=${SEASON}`);
+  const now = Date.now();
+  const twoMonthsAgo = now - 62 * 24 * 60 * 60 * 1000;
+  const twoMonthsAhead = now + 45 * 24 * 60 * 60 * 1000;
+
+  const target = fixtures
+    .filter((f) => {
+      const t = new Date(f.fixture.date).getTime();
+      return t >= twoMonthsAgo && t <= twoMonthsAhead;
+    })
+    .sort((a, b) => new Date(b.fixture.date) - new Date(a.fixture.date));
+
+  let existingMap = new Map();
+  if (fs.existsSync("matches.json")) {
+    try {
+      const prev = JSON.parse(fs.readFileSync("matches.json", "utf8"));
+      if (Array.isArray(prev.matches)) {
+        existingMap = new Map(prev.matches.map((m) => [m.id, m]));
       }
-    ];
+    } catch {}
+  }
 
-    const PLAYERS = [
-      [1,"ラヤ","GK",[2,5,4,3,1]],[13,"ケパ","GK",[2,4,4,3,1]],[30,"メリエ","GK",[2,4,4,3,1]],
-      [2,"サリバ","DF",[2,5,4,4,2]],[3,"モスケラ","DF",[2,4,3,4,1]],[4,"ホワイト","DF",[3,4,4,4,2]],
-      [5,"インカピエ","DF",[3,4,4,4,2]],[6,"ガブリエウ","DF",[3,5,3,4,3]],[12,"ティンバー","DF",[3,4,4,5,2]],
-      [15,"コンサ","DF",[2,4,4,4,1]],[33,"カラフィオーリ","DF",[4,4,4,4,3]],[49,"ルイス＝スケリー","DF",[3,4,4,5,2]],
-      [8,"ウーデゴール","MF",[5,3,5,5,4]],[10,"エゼ","MF",[5,2,4,4,4]],[23,"メリノ","MF",[4,4,4,4,3]],
-      [36,"スビメンディ","MF",[3,4,5,4,2]],[39,"ギマランイス","MF",[4,4,5,5,3]],[41,"ライス","MF",[4,5,4,5,3]],[56,"ダウマン","MF",[4,2,4,4,3]],
-      [7,"サカ","FW",[5,3,5,5,5]],[17,"ツォリス","FW",[4,2,3,4,4]],[20,"マドゥエケ","FW",[4,2,3,5,4]],
-      [14,"ギェケレシュ","FW",[5,2,3,5,5]],[29,"ハフェルツ","FW",[4,3,4,5,4]]
-    ];
+  let extraCalls = 0;
+  const matches = [];
 
-    const GEKISAKA_NEWS = [
-      { title: "ゲキサカ：アーセナル クラブ詳細・最新ニュース・メンバー", date: "最新", source: "ゲキサカ公式", url: GEKISAKA_CLUB_URL }
-    ];
+  for (const f of target) {
+    const fid = f.fixture.id;
+    const id = `af_${fid}`;
+    const prevMatch = existingMap.get(id) || {};
+    const kickMs = new Date(f.fixture.date).getTime();
+    const statusShort = f.fixture.status.short;
+    const isFinished = ["FT", "AET", "PEN"].includes(statusShort);
+    const isNearKickoffOrLive = Math.abs(kickMs - now) <= 3 * 60 * 60 * 1000;
 
-    const STANDINGS = [
-      [1,"アーセナルFC",18,12,5,1,15,41],[2,"マンチェスター・シティFC",18,10,5,3,12,35],[3,"ブライトン・アンド・ホーヴ・アルビオンFC",18,10,4,4,25,34],
-      [4,"リヴァプールFC",18,9,6,3,10,33],[5,"リーズ・ユナイテッドFC",18,8,6,4,13,30],[6,"ブレントフォードFC",18,7,8,3,14,29],
-      [7,"チェルシーFC",18,9,2,7,7,29],[8,"アストン・ヴィラFC",18,7,7,4,5,28],[9,"ニューカッスル・ユナイテッドFC",18,7,5,6,3,26],
-      [10,"AFCボーンマス",18,7,5,6,1,26],[11,"ハル・シティAFC",18,6,7,5,1,25],[12,"トッテナム・ホットスパーFC",18,6,6,6,1,24],
-      [13,"ノッティンガム・フォレストFC",18,4,7,7,-6,19],[14,"エヴァートンFC",18,4,7,7,-7,19],[15,"マンチェスター・ユナイテッドFC",18,4,5,9,-10,17],
-      [16,"サンダーランドAFC",18,4,5,9,-11,17],[17,"コヴェントリー・シティFC",18,5,1,12,-21,16],[18,"フラムFC",18,2,7,9,-13,13],
-      [19,"クリスタル・パレスFC",18,3,4,11,-18,13],[20,"イプスウィッチ・タウンFC",18,3,4,11,-21,13]
-    ];
-
-    const LABELS = ["攻撃","守備","パス","走力","決定力"];
-
-    function renderPlayerStatsTable(stats) {
-      if (!Array.isArray(stats) || !stats.length) {
-        return `<p class="analysis-body" style="margin:10px 0;color:var(--muted);">アプリ内の選手スタッツは未取得です（matches.json 反映待ち）。下のリンクからGoogleで直接確認できます。</p>`;
+    let form = Array.isArray(prevMatch.form) ? prevMatch.form : [];
+    if ((isFinished || isNearKickoffOrLive) && !form.length && extraCalls < MAX_EXTRA_CALLS_PER_RUN) {
+      extraCalls++;
+      try {
+        const lineups = await apiGet(`/fixtures/lineups?fixture=${fid}`);
+        const arsenalLineup = lineups.find((l) => l.team?.id === ARSENAL_ID);
+        form = formatLineupToRows(arsenalLineup);
+      } catch (e) {
+        console.warn(`Lineup skip for ${fid}:`, e.message);
       }
-      const rows = stats.map(p => `
-        <tr>
-          <td>#${p.num ?? "-"} ${p.name ?? ""}</td>
-          <td class="num">${p.min ?? "-"}</td>
-          <td class="num">${p.rating ?? "-"}</td>
-          <td class="num">${p.goals ?? 0}</td>
-          <td class="num">${p.assists ?? 0}</td>
-          <td class="num">${p.shots ?? 0}</td>
-          <td class="num">${p.passAcc ?? "-"}</td>
-        </tr>
-      `).join("");
-      return `
-        <div style="overflow-x:auto;margin-top:10px;text-align:left;">
-          <table>
-            <thead>
-              <tr><th>選手</th><th class="num">分</th><th class="num">評価</th><th class="num">G</th><th class="num">A</th><th class="num">Sh</th><th class="num">パス</th></tr>
-            </thead>
-            <tbody>${rows}</tbody>
-          </table>
-        </div>
-      `;
     }
 
-    function showMatchModal(m, isUpcoming) {
-      const formRows = Array.isArray(m.form) ? m.form : [];
-      const statsRows = Array.isArray(m.playerStats) ? m.playerStats : [];
-      const googleQuery = encodeURIComponent(`${m.home} vs ${m.away} stats`);
-      const googleUrl = m.googleUrl || `https://www.google.com/search?q=${googleQuery}`;
-      const gekisakaUrl = m.gekisakaUrl || GEKISAKA_CLUB_URL;
-
-      const statsHtml = !isUpcoming
-        ? renderPlayerStatsTable(statsRows)
-        : `<p class="analysis-body" style="margin:12px 0;color:var(--muted);">公式スタメン・スタッツは試合開始の約1時間前〜終了後に更新されます。</p>`;
-
-      modalContent.innerHTML = `
-        <div class="sub">${m.round} · ${m.date}</div>
-        <h3 style="margin:4px 0 6px;">${m.home} ${m.score} ${m.away}</h3>
-        ${formRows.length ? `<div id="pitch-mount"></div>` : ""}
-        ${statsHtml}
-        <div class="link-pair">
-          <a class="link-btn primary" href="${googleUrl}" target="_blank" rel="noopener noreferrer">Googleでスタッツを見る ↗</a>
-          <a class="link-btn" href="${gekisakaUrl}" target="_blank" rel="noopener noreferrer">ゲキサカで見る ↗</a>
-        </div>
-        <button type="button" class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>
-      `;
-
-      if (formRows.length) {
-        const pitch = document.createElement("div");
-        pitch.className = "pitch";
-        formRows.forEach(row => {
-          const line = document.createElement("div");
-          line.className = "line-row";
-          row.forEach(item => {
-            const num = Array.isArray(item) ? item[0] : item.num;
-            const name = Array.isArray(item) ? item[1] : item.name;
-            const tok = document.createElement("div");
-            tok.className = "p-token";
-            tok.innerHTML = `<div class="fb">${num}</div><div class="p-token-name">${num} ${name}</div>`;
-            line.appendChild(tok);
-          });
-          pitch.appendChild(line);
-        });
-        document.getElementById("pitch-mount").appendChild(pitch);
+    let playerStats = Array.isArray(prevMatch.playerStats) ? prevMatch.playerStats : [];
+    if (isFinished && !playerStats.length && extraCalls < MAX_EXTRA_CALLS_PER_RUN) {
+      extraCalls++;
+      try {
+        const playersResp = await apiGet(`/fixtures/players?fixture=${fid}`);
+        const arsenalBlock = playersResp.find((b) => b.team?.id === ARSENAL_ID);
+        playerStats = formatPlayerStats(arsenalBlock);
+      } catch (e) {
+        console.warn(`Players stats skip for ${fid}:`, e.message);
       }
-
-      modal.classList.add("open");
     }
 
-    function renderMatches(updatedAtText = "") {
-      const now = Date.now();
-      const twoMonthsAgo = now - 62 * 24 * 60 * 60 * 1000;
+    const hg = f.goals.home;
+    const ag = f.goals.away;
+    const hasScore = hg !== null && ag !== null;
+    const score = hasScore ? `${hg}-${ag}` : "-";
 
-      const past = ALL_MATCHES
-        .filter(m => {
-          const endMs = new Date(m.isoDate).getTime() + 135 * 60 * 1000;
-          return endMs <= now && endMs >= twoMonthsAgo;
-        })
-        .sort((a, b) => new Date(b.isoDate) - new Date(a.isoDate));
-
-      const upcoming = ALL_MATCHES
-        .filter(m => (new Date(m.isoDate).getTime() + 135 * 60 * 1000) > now)
-        .sort((a, b) => new Date(a.isoDate) - new Date(b.isoDate));
-
-      const resEl = document.getElementById("results-list");
-      resEl.innerHTML = "";
-      past.forEach(m => {
-        const row = document.createElement("div");
-        row.className = "match-row";
-        row.innerHTML = `<div><b>${m.date}</b><div class="sub">${m.round}</div></div><div><b>${m.home} vs ${m.away}</b>${m.res ? `<span class="pill ${m.res}">${m.res}</span>` : ""}</div><div class="score">${m.score}</div>`;
-        row.onclick = () => showMatchModal(m, false);
-        resEl.appendChild(row);
-      });
-
-      const fixEl = document.getElementById("fixtures-list");
-      fixEl.innerHTML = "";
-      upcoming.forEach(f => {
-        const row = document.createElement("div");
-        row.className = "match-row";
-        row.innerHTML = `<div><b>${f.date}</b><div class="sub">${f.round}</div></div><div><b>${f.home} vs ${f.away}</b></div><div class="sub">詳細▸</div>`;
-        row.onclick = () => showMatchModal(f, true);
-        fixEl.appendChild(row);
-      });
-
-      const statusMsg = updatedAtText
-        ? `matches.json 同期済み: ${updatedAtText}`
-        : "matches.json 未反映のため内蔵日程を表示中（モーダルからGoogle/ゲキサカへ移動可能）";
-      document.getElementById("sync-status-past").textContent = statusMsg;
-      document.getElementById("sync-status-upcoming").textContent = statusMsg;
+    let res = "";
+    if (isFinished && hasScore) {
+      const isHome = f.teams.home.id === ARSENAL_ID;
+      const arsGoals = isHome ? hg : ag;
+      const oppGoals = isHome ? ag : hg;
+      res = arsGoals > oppGoals ? "W" : arsGoals < oppGoals ? "L" : "D";
     }
 
-    function renderAnalysis(updatedAtText = "") {
-      const anaEl = document.getElementById("analysis-list");
-      anaEl.innerHTML = "";
-      ANALYSIS_ITEMS.forEach(a => {
-        const kpiHtml = Array.isArray(a.kpis) && a.kpis.length
-          ? `<div class="kpi-strip">${a.kpis.map(([k, v]) => `<div class="kpi-cell">${k}<b>${v}</b></div>`).join("")}</div>`
-          : "";
-        const box = document.createElement("div");
-        box.className = "analysis-box";
-        box.innerHTML = `<div class="analysis-head"><b>${a.title}</b><span class="analysis-tag">${a.tag}</span></div><p class="analysis-body">${a.body}</p>${kpiHtml}`;
-        box.onclick = () => {
-          modalContent.innerHTML = `<div class="sub">MATCH ANALYSIS · ${a.tag}</div><h3 style="margin:4px 0 8px;">${a.title}</h3><p class="analysis-body" style="text-align:left;">${a.body}</p>${kpiHtml}<ul class="detail-list">${(a.points || []).map(pt => `<li>${pt}</li>`).join("")}</ul><button type="button" class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>`;
-          modal.classList.add("open");
-        };
-        anaEl.appendChild(box);
-      });
-      document.getElementById("sync-status-analysis").textContent = updatedAtText
-        ? `analysis.json 同期済み: ${updatedAtText}`
-        : "analysis.json 未反映のため待機表示中";
-    }
-
-    function buildRadarSVG(values) {
-      const size = 236, cx = 118, cy = 122, maxR = 80;
-      const angle = i => (-Math.PI / 2) + (i * 2 * Math.PI / 5);
-      const pt = (r, i) => [cx + r * Math.cos(angle(i)), cy + r * Math.sin(angle(i))];
-      let grid = "";
-      for (let lvl = 1; lvl <= 5; lvl++) {
-        const pts = [0,1,2,3,4].map(i => pt((maxR * lvl) / 5, i).join(",")).join(" ");
-        grid += `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,0.16)"/>`;
-      }
-      const axes = [0,1,2,3,4].map(i => {
-        const [x, y] = pt(maxR, i);
-        const [lx, ly] = pt(maxR + 20, i);
-        return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(255,255,255,0.16)"/><text x="${lx}" y="${ly+4}" fill="#e5e7eb" font-size="11" font-weight="700" text-anchor="middle">${LABELS[i]}</text>`;
-      }).join("");
-      const dataPts = values.map((v, i) => pt((maxR * v) / 5, i).join(",")).join(" ");
-      return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${grid}${axes}<polygon points="${dataPts}" fill="rgba(239,1,7,0.38)" stroke="#ef0107" stroke-width="2.2"/></svg>`;
-    }
-
-    renderMatches();
-    renderAnalysis();
-
-    if (FEED_URL) {
-      fetch(FEED_URL, { cache: "no-store" })
-        .then(r => r.ok ? r.json() : null)
-        .then(data => {
-          if (!data || !Array.isArray(data.matches)) return;
-          const map = new Map(ALL_MATCHES.map(m => [m.id, m]));
-          data.matches.forEach(item => {
-            if (!item.id) return;
-            map.set(item.id, { ...(map.get(item.id) || {}), ...item });
-          });
-          ALL_MATCHES = Array.from(map.values());
-          renderMatches(data.updatedAt || "最新");
-        })
-        .catch(() => {});
-    }
-
-    if (ANALYSIS_FEED_URL) {
-      fetch(ANALYSIS_FEED_URL, { cache: "no-store" })
-        .then(r => r.ok ? r.json() : null)
-        .then(data => {
-          if (!data || !Array.isArray(data.items) || !data.items.length) return;
-          ANALYSIS_ITEMS = data.items;
-          renderAnalysis(data.updatedAt || "最新");
-        })
-        .catch(() => {});
-    }
-
-    function renderPlayers(pos) {
-      const pEl = document.getElementById("players-list");
-      pEl.innerHTML = "";
-      PLAYERS.filter(p => pos === "ALL" || p[2] === pos).forEach(([num, name, ppos, stats]) => {
-        const card = document.createElement("div");
-        card.className = "player-card";
-        card.innerHTML = `<div class="p-num">#${num} · ${ppos}</div><div class="p-name">${name}</div>`;
-        card.onclick = () => {
-          const pills = stats.map((v, i) => `<div class="stat-pill">${LABELS[i]}<b>${v}/5</b></div>`).join("");
-          modalContent.innerHTML = `<div class="p-num">#${num} · ${ppos}</div><h3 style="margin:4px 0;">${name}</h3><div style="display:flex;justify-content:center;">${buildRadarSVG(stats)}</div><div class="stat-pills">${pills}</div><button type="button" class="btn-close" onclick="document.getElementById('modal').classList.remove('open')">閉じる</button>`;
-          modal.classList.add("open");
-        };
-        pEl.appendChild(card);
-      });
-    }
-    renderPlayers("ALL");
-    document.getElementById("pos-filters").addEventListener("click", (e) => {
-      const chip = e.target.closest("button[data-pos]");
-      if (!chip) return;
-      document.querySelectorAll("#pos-filters .chip").forEach(c => c.classList.toggle("active", c === chip));
-      renderPlayers(chip.dataset.pos);
+    matches.push({
+      id,
+      round: f.league.round || f.league.name,
+      date: toJstDisplay(f.fixture.date),
+      isoDate: f.fixture.date,
+      home: f.teams.home.name,
+      away: f.teams.away.name,
+      score,
+      res,
+      form,
+      playerStats
     });
+  }
 
-    const nEl = document.getElementById("news-list");
-    GEKISAKA_NEWS.forEach(n => {
-      nEl.innerHTML += `<a class="news-item" href="${n.url}" target="_blank" rel="noopener noreferrer"><div class="sub">${n.source} · ${n.date}</div><b>${n.title} ↗</b></a>`;
-    });
+  const output = {
+    updatedAt: new Date().toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" }) + " JST",
+    matches
+  };
 
-    const sEl = document.getElementById("standings-body");
-    STANDINGS.forEach(r => {
-      sEl.innerHTML += `<tr class="${r[1]==='アーセナルFC'?'ars':''}"><td>${r[0]}</td><td>${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td><td class="num">${r[4]}</td><td class="num">${r[5]}</td><td class="num">${r[6]>0?'+'+r[6]:r[6]}</td><td class="num">${r[7]}</td></tr>`;
-    });
-  </script>
-</body>
-</html>
+  fs.writeFileSync("matches.json", JSON.stringify(output, null, 2) + "\n", "utf8");
+  console.log(`Saved ${matches.length} matches (extra API calls: ${extraCalls})`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
+
+# === 3. scripts/update_analysis.mjs ===
+import fs from "node:fs";
+
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+if (!GEMINI_API_KEY) {
+  console.log("GEMINI_API_KEY not set; skipping analysis.json update.");
+  process.exit(0);
+}
+
+if (!fs.existsSync("matches.json")) {
+  console.log("matches.json not found; skipping analysis.json update.");
+  process.exit(0);
+}
+
+const matchesData = JSON.parse(fs.readFileSync("matches.json", "utf8"));
+const recentFinished = (matchesData.matches || [])
+  .filter((m) => m.res)
+  .slice(0, 5);
+
+if (!recentFinished.length) {
+  console.log("No finished matches found; skipping.");
+  process.exit(0);
+}
+
+const prompt = [
+  "あなたはアーセナルFC専門の戦術アナリストです。",
+  "以下の直近試合データ（JSON）をもとに、今後の試合で勝つための分析を日本語のJSONのみで出力してください。",
+  "形式: {\"items\":[{\"tag\":\"...\",\"title\":\"...\",\"body\":\"...\",\"kpis\":[[\"指標\",\"値\"],[\"指標\",\"値\"],[\"指標\",\"値\"]],\"points\":[\"...\"]}]}",
+  JSON.stringify(recentFinished)
+].join("\n");
+
+async function main() {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: "application/json" }
+    })
+  });
+
+  if (!res.ok) {
+    throw new Error(`Gemini API error ${res.status}`);
+  }
+
+  const data = await res.json();
+  const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  const parsed = JSON.parse(rawText);
+  if (!Array.isArray(parsed.items) || !parsed.items.length) {
+    throw new Error("Invalid Gemini analysis payload.");
+  }
+
+  const output = {
+    updatedAt: new Date().toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" }) + " JST",
+    items: parsed.items
+  };
+
+  fs.writeFileSync("analysis.json", JSON.stringify(output, null, 2) + "\n", "utf8");
+  console.log(`Saved ${output.items.length} analysis items to analysis.json`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
